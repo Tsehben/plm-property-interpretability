@@ -56,3 +56,10 @@ Violet969-PLM_Sol-3589a95/curation/results/validation.fasta
 Violet969-PLM_Sol-3589a95/curation/results/all_development.fasta
 Violet969-PLM_Sol-3589a95/curation/results/diversity_rep_seq.fasta
 Violet969-PLM_Sol-3589a95/curation/results/diversity_all_seqs.fasta
+
+# --- NESG: large or third-party artifacts kept on Drive only ----------------
+# 131 MB pooled development embeddings: over GitHub's 100 MB limit and
+# rebuildable from the private HF dataset (the 30 MB test cache IS tracked).
+nesg_primary/results/final_test_three_figures_v1/embedding_cache/original_development_9layers.npz
+# Scraped interprot.com pages kept as a local audit trail; not redistributed.
+nesg_primary/results/interprot_blinded_interpretation_v1/raw_page_audit/

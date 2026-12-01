@@ -1,0 +1,47 @@
+{
+  "version": "nesg_test_three_figures_train_only_v1",
+  "layers": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    32,
+    33
+  ],
+  "sol_prefix": "esm_stage1/layerwise_probing_v1/19424161967de07ab75b014ab6a06b77be041677212076ecb4d08f28382c755b",
+  "prop_prefix": "esm_stage1/uncontrolled_property_probing_v1/0cfeb002caa19af126f22df1a3e2d6e654e2ad9273f8a71dd266db3509a99cb4",
+  "nested_sha": null,
+  "input_hashes": {
+    "/content/drive/MyDrive/plm-property-interpretability/nesg_primary/results/development_records.tsv.gz": "459f2cc4c7b2e7767bd2bce8e1206ec0f24b3806073d786c61aa864aad61dc80",
+    "/content/drive/MyDrive/plm-property-interpretability/nesg_primary/results/reserved_test/final_cohort_and_split_manifest.tsv": "12165d9db4d7c3172c7025dd5508ae2f3eff2f6a1a961930d60826f01120f8c1",
+    "/content/drive/MyDrive/plm-property-interpretability/nesg_primary/results/reserved_test/test_sequences.tsv.gz": "db519f22c9415e3afdd020fe55ca974ff992cde56202486b27bb3765f35c5aa7",
+    "/content/drive/MyDrive/plm-property-interpretability/dataset_comparison/results/domains_with_clans.tsv.gz": "d36050bd23fed5e26ce1698ff3ac20ce77b8affaf52655d8a424263cecd5155c",
+    "/content/drive/MyDrive/plm-property-interpretability/nesg_primary/esm_layer_probing/data/uncontrolled/properties.tsv": "08af7a5ae8d322e8724a15188de70217eac46ba29e8196633740adb425a49b73",
+    "/content/drive/MyDrive/plm-property-interpretability/nesg_primary/results/aggrescan/protein_annotations.tsv": "7894bb42a541c241f35011317f4b5701b4ebab329b0108a22493d7ffbc72b4f1",
+    "/content/drive/MyDrive/plm-property-interpretability/nesg_primary/esm_layer_probing/data/extraction_manifest.tsv": "74cf7dd9a06df682506ac712579fa5d41414f884cd990cbf07a1bb228ad10350",
+    "/content/drive/MyDrive/plm-property-interpretability/nesg_primary/esm_layer_probing/protocol.json": "a8b6786ccd5363a00c1152bc62d2575f66c8be65ff0a4256e02fcf61b6beac4a"
+  },
+  "bootstrap_replicates": 1000,
+  "bootstrap_seed": 1031,
+  "archives": {
+    "solubility": "82d4a90cbf990fb896d4d844d07662550c553dab85136fce30f0eb90b0e1bbc2",
+    "property": "6129038f67456d062ee34eefe21f9296d0d5a3e39a5abf37f981000b914b0ccb"
+  },
+  "files": {
+    "test_solubility_auroc.tsv": "cb41cdb87aa81a1c82281ceb2a26de61a974016e2639e653319599259d560558",
+    "test_property_metrics.tsv": "accc67b899727c2bd63ef4ec70021f8cb2242dd4cb6ad40b5af9438f54ee86e3",
+    "test_within_pfam_auroc.tsv": "f0c5766aa4f25ae5c5fe71cd451d3e7aa5397c738194fa6e2c379d71fa8e00a4",
+    "test_solubility_scores.tsv": "e8804412797f5a1cbd1cc3a5f1e2ea171bcd5ae3a835e0e4de7024659ef90784",
+    "test_within_pfam_support.json": "e823c01147e44f89556e086a40396949ee32b8ae08a1f7313f88e11df1eeea9d"
+  },
+  "n_test": 710,
+  "model_id": "facebook/esm2_t33_650M_UR50D",
+  "pool": "mean over amino-acid residues, no BOS/EOS/PAD",
+  "training": "original train only, fixed saved C/alpha",
+  "aggrescan_source": "/content/drive/MyDrive/plm-property-interpretability/nesg_primary/results/aggrescan/protein_annotations.tsv",
+  "pfam_source": "/content/drive/MyDrive/plm-property-interpretability/dataset_comparison/results/domains_with_clans.tsv.gz",
+  "pfam_resolution": "approximate clan competition unless curated exceptions supplied"
+}

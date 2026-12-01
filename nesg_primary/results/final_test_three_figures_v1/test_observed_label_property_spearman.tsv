@@ -1,0 +1,11 @@
+population	target	label_property_spearman_rho	n
+All test proteins	hydrophobicity	-0.21540271983879067	710
+All test proteins	charge_proxy	-0.017545939700476534	710
+All test proteins	log_length	-0.20160298692190198	710
+All test proteins	aggregation_Na4vSS	-0.20197083401423727	710
+All test proteins	apr_fraction	-0.17618142811266307	710
+Unseen families only	hydrophobicity	-0.2119111217840339	309
+Unseen families only	charge_proxy	-0.03317002624964721	309
+Unseen families only	log_length	-0.24833079483275106	309
+Unseen families only	aggregation_Na4vSS	-0.22597670555894114	309
+Unseen families only	apr_fraction	-0.23578672588602054	309

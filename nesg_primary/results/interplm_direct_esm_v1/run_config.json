@@ -1,0 +1,36 @@
+{
+  "schema": "NESG_interplm_direct_ESM_v1",
+  "records_sha256": "459f2cc4c7b2e7767bd2bce8e1206ec0f24b3806073d786c61aa864aad61dc80",
+  "n_records": 3052,
+  "esm_model": "facebook/esm2_t33_650M_UR50D",
+  "esm_revision": "08e4846e537177426273712802403f7ba8261b6c",
+  "interplm_repo": "Elana/InterPLM-esm2-650m",
+  "interplm_revision": "5121c4c7f3ad0b5fbe0f3b9a457969192bb9912f",
+  "interplm_layers": [
+    1,
+    9,
+    18,
+    24,
+    30,
+    33
+  ],
+  "interplm_normalization": "ae_normalized.pt",
+  "interprot_enabled": true,
+  "interprot_revision": "3ded2e51641df84d6b89f25430874e3a8eb42c24",
+  "interprot_layers": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    32,
+    33
+  ],
+  "esm_dtype": "float16",
+  "sae_math": "float32",
+  "pooling": "residue_mean_then_protein_mean",
+  "sequence_max": 1022,
+  "bos_eos_excluded": true
+}

@@ -1,0 +1,24 @@
+{
+  "split": "validation",
+  "layers": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    32,
+    33
+  ],
+  "sol_prefix": "esm_stage1/layerwise_probing_v1/19424161967de07ab75b014ab6a06b77be041677212076ecb4d08f28382c755b",
+  "prop_prefix": "esm_stage1/uncontrolled_property_probing_v1/0cfeb002caa19af126f22df1a3e2d6e654e2ad9273f8a71dd266db3509a99cb4",
+  "solubility_zip_sha256": "82d4a90cbf990fb896d4d844d07662550c553dab85136fce30f0eb90b0e1bbc2",
+  "property_zip_sha256": "6129038f67456d062ee34eefe21f9296d0d5a3e39a5abf37f981000b914b0ccb",
+  "records_sha256": "459f2cc4c7b2e7767bd2bce8e1206ec0f24b3806073d786c61aa864aad61dc80",
+  "domains_sha256": "dcb17c18b0a1765d9989450ab1f1af321ecdead7cbd6691bafbe50796d43c9b7",
+  "nested_sha": null,
+  "bootstraps": 1000,
+  "seed": 1031,
+  "pfam_resolution": "approximate clan competition unless curated nesting exceptions supplied"
+}
