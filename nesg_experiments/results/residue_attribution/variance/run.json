@@ -1,0 +1,36 @@
+{
+  "written": "2026-12-07T17:03:48",
+  "settings": {
+    "experiment": "residue_variance",
+    "residues": 126295,
+    "proteins": 485,
+    "components": {
+      "amino acid (one-way)": 0.18168601875340892,
+      "protein (one-way)": 0.3795329974615386,
+      "amino acid, unique": 0.14356738092311044,
+      "protein, unique": 0.3414143596312401,
+      "overlap (aa and protein)": 0.03811863783029845,
+      "aa + protein (additive)": 0.5231003783846491,
+      "residual: context": 0.47689962161535093
+    },
+    "verdict": "aa share < 0.40 and protein share >= 0.20: the findings fit. Most variation is context and whole-protein offset; Finding 2 is a correlation, not a mechanism."
+  },
+  "code_digest": "14ef626abcce7588a0f2a0ec5b344de041ea9c9ab072705142d972f8d4b5c18a",
+  "hf_dataset": {
+    "repo": "PLM-Interp/nesg-esm2-layerwise",
+    "revision": "52f597b21344bbcc37d9b61b054b11ca78c1bfa2"
+  },
+  "sae": {
+    "repo": "liambai/InterProt-ESM2-SAEs",
+    "revision": "3ded2e51641df84d6b89f25430874e3a8eb42c24"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "torch": "2.15.0",
+    "safetensors": "0.8.0",
+    "huggingface_hub": "2.5.0"
+  }
+}

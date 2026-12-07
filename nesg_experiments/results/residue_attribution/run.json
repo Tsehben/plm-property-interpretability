@@ -1,0 +1,36 @@
+{
+  "written": "2026-12-07T17:03:44",
+  "settings": {
+    "experiment": "residue_attribution",
+    "layer": 33,
+    "pfam": "resolved",
+    "verify_tolerance": 0.02,
+    "workers": 4,
+    "map_revision": "52f597b21344bbcc37d9b61b054b11ca78c1bfa2",
+    "verified": true,
+    "probe_C": 0.001,
+    "pairs_discordant": 455,
+    "pairs_same_label": 1076,
+    "proteins": 485,
+    "split": "validation",
+    "caveat": "c[r] = H[r]\u00b7w. H[r] is contextualised: a high value means the representation at that position points along the solubility direction, not that the residue itself matters."
+  },
+  "code_digest": "14ef626abcce7588a0f2a0ec5b344de041ea9c9ab072705142d972f8d4b5c18a",
+  "hf_dataset": {
+    "repo": "PLM-Interp/nesg-esm2-layerwise",
+    "revision": "52f597b21344bbcc37d9b61b054b11ca78c1bfa2"
+  },
+  "sae": {
+    "repo": "liambai/InterProt-ESM2-SAEs",
+    "revision": "3ded2e51641df84d6b89f25430874e3a8eb42c24"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "torch": "2.15.0",
+    "safetensors": "0.8.0",
+    "huggingface_hub": "2.5.0"
+  }
+}

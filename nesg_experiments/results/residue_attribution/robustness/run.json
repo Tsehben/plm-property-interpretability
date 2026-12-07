@@ -1,0 +1,64 @@
+{
+  "written": "2026-12-07T17:30:08",
+  "settings": {
+    "experiment": "residue_robustness",
+    "layer": 33,
+    "pfam": "resolved",
+    "shuffled": 20,
+    "random": 100,
+    "verify_tolerance": 0.02,
+    "workers": 4,
+    "map_revision": "52f597b21344bbcc37d9b61b054b11ca78c1bfa2",
+    "seed": 0,
+    "jobs": 4,
+    "probe_C": 0.001,
+    "verified": true,
+    "worst_decomposition_difference": 0.011405274171143898,
+    "directions": 260,
+    "reading_key": {
+      "solubility_abs_kd_r": 0.5071584594511932,
+      "null_q95": {
+        "shuffled": 0.574730128290207,
+        "random": 0.6353529944725291,
+        "random_scaled": 0.5776025458549795
+      },
+      "rivals": {
+        "length": 0.1364398327485423,
+        "charge": 0.12290565284079724,
+        "PC1": 0.8960676038477114,
+        "best family": 0.5980332646002493
+      },
+      "not_noise": false,
+      "specific": false,
+      "pc1_abs_sol_r": 0.6795794773737744,
+      "close_to_pc1": false,
+      "hydrophobicity_abs_sol_r": 0.40951170405690435,
+      "close_to_hydrophobicity": false
+    },
+    "robust_to_probe": false,
+    "charged_pattern_beats_noise": true,
+    "null_percentiles": {
+      "shuffled": 1.0,
+      "random_scaled": 1.0
+    },
+    "caveat": "c[r] = H[r]\u00b7w. H[r] is contextualised: a high value means the representation at that position points along the solubility direction, not that the residue itself matters."
+  },
+  "code_digest": "14ef626abcce7588a0f2a0ec5b344de041ea9c9ab072705142d972f8d4b5c18a",
+  "hf_dataset": {
+    "repo": "PLM-Interp/nesg-esm2-layerwise",
+    "revision": "52f597b21344bbcc37d9b61b054b11ca78c1bfa2"
+  },
+  "sae": {
+    "repo": "liambai/InterProt-ESM2-SAEs",
+    "revision": "3ded2e51641df84d6b89f25430874e3a8eb42c24"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "torch": "2.15.0",
+    "safetensors": "0.8.0",
+    "huggingface_hub": "2.5.0"
+  }
+}
