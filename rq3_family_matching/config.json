@@ -1,0 +1,300 @@
+{
+ "frozen_before_P4_scoring": true,
+ "frozen_at_utc": "2026-12-07T04:09:41+00:00",
+ "scope": "P4 evaluation only (2,366 proteins, 1,547 30%-identity clusters). P1+P2 used ONLY to define seen families and fit the family prior. P0 never read (absent from in_core manifest). SignalP 6.0 never loaded. No probe refit; scores are the saved RQ1 mean-pool layer-32 and composition log-odds.",
+ "scores": {
+  "esm": "rq1_mean_pool/p4_log_odds_all_arms.npz key mean_L32 (1,280-d full-sequence mean pool, block 32)",
+  "comp": "same npz, key comp (41-d composition + length, original-run parameters)",
+  "ranking": "AUROC computed on prob = expit(log_odds), identical to RQ1 (sklearn predict_proba convention)",
+  "consistency_check": "npz mean_L32 must equal predictions_p3_p4.tsv P4 log_odds; RQ1 P4 AUROCs and mean_L32-minus-comp AUROC interval must reproduce exactly"
+ },
+ "family_definitions": {
+  "primary_uniprot_family": {
+   "source": "annotation_readiness/out/annotation_primary.tsv column family_similarity_text (UniProt SIMILARITY comment)",
+   "rule": "strip 'Belongs to the ', split on '. ', take the first segment ending in the word 'family' that is not 'superfamily'/'subfamily'; if none, take the first segment (typically superfamily). No case normalisation. Empty text -> no family ID.",
+   "n_core_fallback_to_first_segment": 185,
+   "n_label_pairs_differing_only_by_case": 1
+  },
+  "sensitivity_pfam_architecture": {
+   "source": "concept_table/concept_pfam_long.tsv (asserted identical to concept_table.tsv pfam_ids for all 10,104)",
+   "rule": "sorted set of distinct Pfam accessions joined by '+'; all entry types; no Pfam -> no family ID. domain_annotation_applies_to is not used to filter (matches the audit)."
+  }
+ },
+ "strata": {
+  "a_uncontrolled": "all 2,366 P4 proteins pooled",
+  "b_within_family": {
+   "unit": "valid pair = one EX and one CY P4 protein with the same family ID",
+   "pair_weighted": "fraction of all within-family pairs ordered correctly (ties 1/2)",
+   "macro": "unweighted mean of per-family AUROC over mixed-label families; in a bootstrap draw, families lacking either class are dropped from that draw's mean",
+   "leave_largest_out": "pair-weighted, excluding the mixed family with most EX x CY pairs on P4 (ties: more proteins, then alphabetical) -- label-only rule",
+   "cross_cluster_only": "pair-weighted over pairs whose two proteins are in different 30%-identity clusters",
+   "per_family": "top 5 mixed families by pair count, descriptive only"
+  },
+  "c_novelty": {
+   "seen": "family ID present among P1+P2 proteins (any label)",
+   "unseen": "family ID never in P1+P2",
+   "no_id": "no family ID under the scheme",
+   "contrast": "paired seen minus unseen AUROC"
+  },
+  "d_family_prior": {
+   "fit_on": "P1+P2 labels only (5,190 proteins)",
+   "global_prior_P1P2_EX_fraction": 0.25741811175337187,
+   "unsmoothed": "family EX fraction in P1+P2; unseen / no-ID -> global prior",
+   "smoothed": "(ex + A * pi) / (n + A), A = 5.0 pseudo-proteins at the global prior; unseen / no-ID -> pi",
+   "log_loss": "reported for the smoothed prior only (unsmoothed rates of exactly 0 or 1 give infinite loss)",
+   "table": "rq3_family_matching/family_prior_p1p2.tsv"
+  }
+ },
+ "bootstrap": {
+  "type": "paired whole-cluster, 30% identity, unstratified, same draws as RQ1",
+  "B": 10000,
+  "seed": 42,
+  "n_clusters": 1547,
+  "interval": "percentile 95%",
+  "pair_weight_in_draw": "w_i * w_j (cluster multiplicities)",
+  "undefined": "draws with a class absent are excluded per metric and counted"
+ },
+ "metrics": {
+  "primary": [
+   "AUROC [95% CI]",
+   "error_rate = 1 - AUROC"
+  ],
+  "secondary": "log-loss (mean BCE, natural log, exact from log-odds); depends on class prevalence, which differs between strata -- not comparable across strata"
+ },
+ "label_derived_facts": {
+  "uniprot_family": {
+   "n_families_P1P2": 1430,
+   "P4_seen_n": 741,
+   "P4_unseen_n": 986,
+   "P4_no_id_n": 639,
+   "P4_mixed_families": [
+    [
+     "serpin family",
+     17,
+     6,
+     102
+    ],
+    [
+     "Wnt family",
+     22,
+     2,
+     44
+    ],
+    [
+     "cystatin family",
+     7,
+     3,
+     21
+    ],
+    [
+     "cyclophilin-type PPIase family",
+     2,
+     7,
+     14
+    ],
+    [
+     "Tyr protein kinase family",
+     2,
+     6,
+     12
+    ],
+    [
+     "heat shock protein 70 family",
+     1,
+     6,
+     6
+    ],
+    [
+     "peptidase A1 family",
+     2,
+     3,
+     6
+    ],
+    [
+     "PMEI family",
+     5,
+     1,
+     5
+    ],
+    [
+     "UDPGP type 1 family",
+     1,
+     4,
+     4
+    ],
+    [
+     "amidase family",
+     1,
+     3,
+     3
+    ],
+    [
+     "glycosyl hydrolase 81 family",
+     3,
+     1,
+     3
+    ],
+    [
+     "ODAM family",
+     1,
+     1,
+     1
+    ],
+    [
+     "jacalin lectin family",
+     1,
+     1,
+     1
+    ],
+    [
+     "phosphoglycerate mutase family",
+     1,
+     1,
+     1
+    ]
+   ],
+   "largest_mixed_family_P4": "serpin family",
+   "top5_mixed_families_P4": [
+    "serpin family",
+    "Wnt family",
+    "cystatin family",
+    "cyclophilin-type PPIase family",
+    "Tyr protein kinase family"
+   ]
+  },
+  "pfam_arch": {
+   "n_families_P1P2": 2335,
+   "P4_seen_n": 641,
+   "P4_unseen_n": 1566,
+   "P4_no_id_n": 159,
+   "P4_mixed_families": [
+    [
+     "PF00079",
+     17,
+     6,
+     102
+    ],
+    [
+     "PF00110",
+     22,
+     2,
+     44
+    ],
+    [
+     "PF00031",
+     7,
+     3,
+     21
+    ],
+    [
+     "PF00160",
+     2,
+     7,
+     14
+    ],
+    [
+     "PF00012",
+     1,
+     10,
+     10
+    ],
+    [
+     "PF01704",
+     1,
+     4,
+     4
+    ],
+    [
+     "PF04043",
+     4,
+     1,
+     4
+    ],
+    [
+     "PF14541+PF14543",
+     2,
+     2,
+     4
+    ],
+    [
+     "PF01425",
+     1,
+     3,
+     3
+    ],
+    [
+     "PF03639+PF17652",
+     3,
+     1,
+     3
+    ],
+    [
+     "PF00059",
+     2,
+     1,
+     2
+    ],
+    [
+     "PF12796",
+     1,
+     2,
+     2
+    ],
+    [
+     "PF00300",
+     1,
+     1,
+     1
+    ],
+    [
+     "PF01419",
+     1,
+     1,
+     1
+    ],
+    [
+     "PF03097+PF13949",
+     1,
+     1,
+     1
+    ],
+    [
+     "PF07679",
+     1,
+     1,
+     1
+    ],
+    [
+     "PF15424",
+     1,
+     1,
+     1
+    ],
+    [
+     "PF24681",
+     1,
+     1,
+     1
+    ]
+   ],
+   "largest_mixed_family_P4": "PF00079",
+   "top5_mixed_families_P4": [
+    "PF00079",
+    "PF00110",
+    "PF00031",
+    "PF00160",
+    "PF00012"
+   ]
+  }
+ },
+ "input_sha256": {
+  "manifest": "783931349700b3082cac37edc5a2729e9b439cdb98bb7824a8c30e206ab2adb1",
+  "clusters": "79b4d7205ea3c3dd6c5a896ab0904242b4ca31b2cd49718340f16a5bc39189ac",
+  "uniprot_family_text": "de7dfe52dd2eacfb881ce2053b3d4dc94ed5d67a485c6ca80ae7ebce48097e67",
+  "pfam_long": "6d1db15f95c2c0b9e48cfc3f7b2424a87d4a9edeb5f8aaab30afbf66f1d4951b",
+  "pfam_check": "61e5ce227bb9887307be5dae65dfe307936cbc5cd48a82271b4c703869d20b37",
+  "rq1_predictions": "a411c48adff5474ccbdc0c2a678093743748ad2254d88dd1c5f72e4063118802",
+  "rq1_log_odds": "8c84582789eb1d954bdc692301e7d8fcac4c735e35a0917621e9940547713db6",
+  "rq1_summary": "f6d6a0d1ad03fb2577f9a354e459f7d239d5de784d39966a8e6784e6c4e93138"
+ }
+}

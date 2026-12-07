@@ -1,0 +1,16 @@
+comparison	metric	delta	ci95_lo	ci95_hi	ci95_excludes_zero
+mean_L32_minus_comp	auroc	0.01018	-0.000952	0.021978	0
+mean_L32_minus_comp	average_precision	0.037944	0.015123	0.078556	1
+mean_L32_minus_comp	log_loss	0.04827	-0.008336	0.112458	0
+mean_L32_minus_comp	error_rate	-0.01018	-0.021978	0.000952	0
+mean_L32_minus_comp	misclassification_at_0p5	-0.021978	-0.037616	-0.007792	1
+mean_L32_minus_concat_L26	auroc	-0.003118	-0.010762	0.003829	0
+mean_L32_minus_concat_L26	average_precision	-0.007522	-0.021153	0.002122	0
+mean_L32_minus_concat_L26	log_loss	0.040264	-0.004016	0.085163	0
+mean_L32_minus_concat_L26	error_rate	0.003118	-0.003829	0.010762	0
+mean_L32_minus_concat_L26	misclassification_at_0p5	0.011412	0.002628	0.020343	1
+mean_L26_minus_concat_L26	auroc	-0.009987	-0.019801	-0.00267	1
+mean_L26_minus_concat_L26	average_precision	-0.017954	-0.034462	-0.006848	1
+mean_L26_minus_concat_L26	log_loss	0.084408	0.033475	0.141483	1
+mean_L26_minus_concat_L26	error_rate	0.009987	0.00267	0.019801	1
+mean_L26_minus_concat_L26	misclassification_at_0p5	0.017751	0.00722	0.029838	1

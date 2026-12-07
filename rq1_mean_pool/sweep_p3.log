@@ -1,0 +1,78 @@
+fit P1+P2=5190  P3=2548 (584 EX / 1964 CY)
+L 1 mean 0.932063  concat 0.944055 (=saved)  d=-0.0120  it=185 conv=True  1s
+L 2 mean 0.948418  concat 0.970977 (=saved)  d=-0.0226  it=132 conv=True  1s
+L 3 mean 0.974573  concat 0.978635 (=saved)  d=-0.0041  it=90 conv=True  2s
+L 4 mean 0.975940  concat 0.982899 (=saved)  d=-0.0070  it=76 conv=True  3s
+L 5 mean 0.979987  concat 0.982598 (=saved)  d=-0.0026  it=73 conv=True  3s
+L 6 mean 0.974324  concat 0.982626 (=saved)  d=-0.0083  it=81 conv=True  4s
+L 7 mean 0.978252  concat 0.981293 (=saved)  d=-0.0030  it=90 conv=True  4s
+L 8 mean 0.979400  concat 0.983695 (=saved)  d=-0.0043  it=74 conv=True  5s
+L 9 mean 0.978073  concat 0.984736 (=saved)  d=-0.0067  it=73 conv=True  5s
+L10 mean 0.982049  concat 0.980139 (=saved)  d=+0.0019  it=80 conv=True  6s
+L11 mean 0.984103  concat 0.984328 (=saved)  d=-0.0002  it=100 conv=True  6s
+L12 mean 0.978131  concat 0.979511 (=saved)  d=-0.0014  it=100 conv=True  7s
+L13 mean 0.979762  concat 0.981385 (=saved)  d=-0.0016  it=98 conv=True  7s
+L14 mean 0.979600  concat 0.977111 (=saved)  d=+0.0025  it=96 conv=True  8s
+L15 mean 0.976479  concat 0.979328 (=saved)  d=-0.0028  it=99 conv=True  8s
+L16 mean 0.983981  concat 0.981199 (=saved)  d=+0.0028  it=108 conv=True  9s
+L17 mean 0.978642  concat 0.976744 (=saved)  d=+0.0019  it=93 conv=True  9s
+L18 mean 0.980867  concat 0.979456 (=saved)  d=+0.0014  it=107 conv=True  10s
+L19 mean 0.983320  concat 0.983250 (=saved)  d=+0.0001  it=93 conv=True  11s
+L20 mean 0.984184  concat 0.983732 (=saved)  d=+0.0005  it=117 conv=True  11s
+L21 mean 0.982170  concat 0.984119 (=saved)  d=-0.0019  it=105 conv=True  12s
+L22 mean 0.984348  concat 0.983247 (=saved)  d=+0.0011  it=115 conv=True  12s
+L23 mean 0.983831  concat 0.985872 (=saved)  d=-0.0020  it=100 conv=True  13s
+L24 mean 0.985025  concat 0.987580 (=saved)  d=-0.0026  it=111 conv=True  14s
+L25 mean 0.983891  concat 0.986462 (=saved)  d=-0.0026  it=107 conv=True  14s
+L26 mean 0.984448  concat 0.989305 (=saved)  d=-0.0049  it=98 conv=True  15s
+L27 mean 0.981458  concat 0.985083 (=saved)  d=-0.0036  it=94 conv=True  15s
+L28 mean 0.980217  concat 0.984042 (=saved)  d=-0.0038  it=98 conv=True  16s
+L29 mean 0.985703  concat 0.988644 (=saved)  d=-0.0029  it=96 conv=True  16s
+L30 mean 0.980442  concat 0.988100 (=saved)  d=-0.0077  it=78 conv=True  17s
+L31 mean 0.985748  concat 0.988515 (=saved)  d=-0.0028  it=90 conv=True  17s
+L32 mean 0.987589  concat 0.988471 (=saved)  d=-0.0009  it=84 conv=True  18s
+L33 mean 0.986877  concat 0.988189 (=saved)  d=-0.0013  it=96 conv=True  18s
+
+*** SELECTION FROZEN ***
+{
+ "criterion": "highest P3 AUROC of the 1,280-d full-sequence mean-pool ESM-only probe; exact ties -> lower layer index",
+ "differs_from_original_sweep": "original layer_sweep/v1 selected on comp_plus_esm (2,601-d) P3 AUROC -> layer 26",
+ "selected_layer": 32,
+ "selected_P3_auroc": 0.987589,
+ "runner_up": {
+  "layer": 33,
+  "P3_auroc": 0.986877,
+  "margin": 0.000712
+ },
+ "top5": [
+  [
+   32,
+   0.987589
+  ],
+  [
+   33,
+   0.986877
+  ],
+  [
+   31,
+   0.985748
+  ],
+  [
+   29,
+   0.985703
+  ],
+  [
+   24,
+   0.985025
+  ]
+ ],
+ "n_layers_within_0.001_of_best": 2,
+ "layer_26_mean_P3_auroc": 0.984448,
+ "layer_26_concat_P3_auroc": 0.989305,
+ "all_33_concat_fits_reproduce_saved": true,
+ "n_nonconverged_fits": 0,
+ "max_n_iter": 185,
+ "p3_layer_sweep_tsv_sha256": "8ce0b29387fb3dcc747a7a1070f3ee83f34b20bc06e6e72041832b33d5502bfe",
+ "frozen_before_any_P4_prediction": true,
+ "frozen_at_utc": "2026-12-06T23:32:46+00:00"
+}

@@ -1,0 +1,92 @@
+scheme	stratum	score	n_ex	n_cy	ex_frac	n_pairs	n_families	n_clusters	auroc	auroc_lo	auroc_hi	error_rate	error_rate_lo	error_rate_hi	log_loss	log_loss_lo	log_loss_hi	n_undefined_draws	note
+uniprot_family	a_all_P4	esm	571	1795	0.241336	1024945	730	1547	0.979784	0.966551	0.988638	0.020216	0.011362	0.033449	0.232645	0.170062	0.304860	0	
+uniprot_family	a_all_P4	comp	571	1795	0.241336	1024945	730	1547	0.969604	0.955771	0.980342	0.030396	0.019658	0.044229	0.184375	0.154105	0.216978	0	
+uniprot_family	a_all_P4	prior_smoothed_uniprot_family	571	1795	0.241336	1024945	730	1547	0.716502	0.690256	0.748309	0.283498	0.251691	0.309744	0.478742	0.417523	0.559583	0	
+uniprot_family	a_all_P4	prior_unsmoothed_uniprot_family	571	1795	0.241336	1024945	730	1547	0.714189	0.687909	0.746261	0.285811	0.253739	0.312091				0	
+uniprot_family	a_all_P4	delta_esm_minus_comp	571	1795	0.241336	1024945	730	1547	0.010180	-0.000952	0.021978	-0.010180	-0.021978	0.000952				0	
+uniprot_family	a_all_P4	delta_esm_minus_prior_smoothed_uniprot_family	571	1795	0.241336	1024945	730	1547	0.263282	0.226438	0.293517	-0.263282	-0.293517	-0.226438				0	
+uniprot_family	a_all_P4	delta_comp_minus_prior_smoothed_uniprot_family	571	1795	0.241336	1024945	730	1547	0.253102	0.215508	0.285068	-0.253102	-0.285068	-0.215508				0	
+uniprot_family	a_all_P4	delta_esm_minus_prior_unsmoothed_uniprot_family	571	1795	0.241336	1024945	730	1547	0.265595	0.228744	0.295452	-0.265595	-0.295452	-0.228744				0	
+uniprot_family	a_all_P4	delta_comp_minus_prior_unsmoothed_uniprot_family	571	1795	0.241336	1024945	730	1547	0.255415	0.217791	0.286932	-0.255415	-0.286932	-0.217791				0	
+uniprot_family	b1_within_family_pair_weighted	esm	66	45	0.594595	223	14	41	0.789238	0.492057	0.901334	0.210762	0.098666	0.507943				0	pair-weighted within-family
+uniprot_family	b1_within_family_pair_weighted	comp	66	45	0.594595	223	14	41	0.726457	0.467886	0.893131	0.273543	0.106869	0.532114				0	pair-weighted within-family
+uniprot_family	b1_within_family_pair_weighted	delta_esm_minus_comp	66	45	0.594595	223	14	41	0.062780	-0.154936	0.221477	-0.062780	-0.221477	0.154936				0	
+uniprot_family	b2_within_family_macro	esm	66	45	0.594595	223	14	41	0.706000	0.507482	0.842663	0.294000	0.157337	0.492518				0	macro within-family; mean families defined per draw 9.34 of 14
+uniprot_family	b2_within_family_macro	comp	66	45	0.594595	223	14	41	0.662395	0.441677	0.809524	0.337605	0.190476	0.558323				0	macro within-family; mean families defined per draw 9.34 of 14
+uniprot_family	b2_within_family_macro	delta_esm_minus_comp	66	45	0.594595	223	14	41	0.043605	-0.085320	0.199384	-0.043605	-0.199384	0.085320				0	macro within-family; mean families defined per draw 9.34 of 14
+uniprot_family	b3_leave_largest_out (serpin family)	esm	49	39	0.556818	121	13	37	0.694215	0.428571	0.838247	0.305785	0.161753	0.571429				0	pair-weighted within-family
+uniprot_family	b3_leave_largest_out (serpin family)	comp	49	39	0.556818	121	13	37	0.644628	0.407407	0.868428	0.355372	0.131572	0.592593				0	pair-weighted within-family
+uniprot_family	b3_leave_largest_out (serpin family)	delta_esm_minus_comp	49	39	0.556818	121	13	37	0.049587	-0.215054	0.239839	-0.049587	-0.239839	0.215054				0	
+uniprot_family	b4_cross_cluster_only	esm	37	34	0.521127	136	11	38	0.823529	0.438596	0.990743	0.176471	0.009257	0.561404				0	pair-weighted within-family
+uniprot_family	b4_cross_cluster_only	comp	37	34	0.521127	136	11	38	0.786765	0.464789	0.956522	0.213235	0.043478	0.535211				0	pair-weighted within-family
+uniprot_family	b4_cross_cluster_only	delta_esm_minus_comp	37	34	0.521127	136	11	38	0.036765	-0.307692	0.254810	-0.036765	-0.254810	0.307692				0	
+uniprot_family	b5_family: serpin family	esm	17	6	0.739130	102	1	4	0.901961	0.717949	0.973333	0.098039	0.026667	0.282051				3649	pair-weighted within-family
+uniprot_family	b5_family: serpin family	comp	17	6	0.739130	102	1	4	0.823529	0.518519	0.936275	0.176471	0.063725	0.481481				3649	pair-weighted within-family
+uniprot_family	b5_family: serpin family	delta_esm_minus_comp	17	6	0.739130	102	1	4	0.078431	-0.066667	0.185185	-0.078431	-0.185185	0.066667				3649	
+uniprot_family	b5_family: Wnt family	esm	22	2	0.916667	44	1	2	0.727273	0.666667	0.761905	0.272727	0.238095	0.333333				3682	pair-weighted within-family
+uniprot_family	b5_family: Wnt family	comp	22	2	0.916667	44	1	2	0.500000	0.500000	0.500000	0.500000	0.500000	0.500000				3682	pair-weighted within-family
+uniprot_family	b5_family: Wnt family	delta_esm_minus_comp	22	2	0.916667	44	1	2	0.227273	0.166667	0.261905	-0.227273	-0.261905	-0.166667				3682	
+uniprot_family	b5_family: cystatin family	esm	7	3	0.700000	21	1	4	0.380952	0.000000	0.750000	0.619048	0.250000	1.000000				1732	pair-weighted within-family
+uniprot_family	b5_family: cystatin family	comp	7	3	0.700000	21	1	4	0.666667	0.000000	0.800000	0.333333	0.200000	1.000000				1732	pair-weighted within-family
+uniprot_family	b5_family: cystatin family	delta_esm_minus_comp	7	3	0.700000	21	1	4	-0.285714	-0.800000	0.500000	0.285714	-0.500000	0.800000				1732	
+uniprot_family	b5_family: cyclophilin-type PPIase family	esm	2	7	0.222222	14	1	2	0.857143	0.500000	0.941176	0.142857	0.058824	0.500000				3786	pair-weighted within-family
+uniprot_family	b5_family: cyclophilin-type PPIase family	comp	2	7	0.222222	14	1	2	1.000000	1.000000	1.000000	0.000000	0.000000	0.000000				3786	pair-weighted within-family
+uniprot_family	b5_family: cyclophilin-type PPIase family	delta_esm_minus_comp	2	7	0.222222	14	1	2	-0.142857	-0.500000	-0.058824	0.142857	0.058824	0.500000				3786	
+uniprot_family	b5_family: Tyr protein kinase family	esm	2	6	0.250000	12	1	6	1.000000	1.000000	1.000000	0.000000	0.000000	0.000000				1533	pair-weighted within-family
+uniprot_family	b5_family: Tyr protein kinase family	comp	2	6	0.250000	12	1	6	1.000000	1.000000	1.000000	0.000000	0.000000	0.000000				1533	pair-weighted within-family
+uniprot_family	b5_family: Tyr protein kinase family	delta_esm_minus_comp	2	6	0.250000	12	1	6	0.000000	0.000000	0.000000	-0.000000	-0.000000	-0.000000				1533	
+uniprot_family	c1_seen_family	esm	143	598	0.192982	85514	255	487	0.985535	0.974400	0.994176	0.014465	0.005824	0.025600	0.198548	0.105783	0.304525	0	
+uniprot_family	c1_seen_family	comp	143	598	0.192982	85514	255	487	0.979688	0.969747	0.988058	0.020312	0.011942	0.030253	0.148362	0.117917	0.180949	0	
+uniprot_family	c1_seen_family	prior_smoothed_uniprot_family	143	598	0.192982	85514	255	487	0.947611	0.919387	0.971735	0.052389	0.028265	0.080613	0.264008	0.232539	0.297626	0	
+uniprot_family	c1_seen_family	prior_unsmoothed_uniprot_family	143	598	0.192982	85514	255	487	0.919890	0.882103	0.953829	0.080110	0.046171	0.117897				0	
+uniprot_family	c1_seen_family	delta_esm_minus_comp	143	598	0.192982	85514	255	487	0.005847	-0.004201	0.015511	-0.005847	-0.015511	0.004201				0	
+uniprot_family	c1_seen_family	delta_esm_minus_prior_smoothed_uniprot_family	143	598	0.192982	85514	255	487	0.037924	0.016829	0.062768	-0.037924	-0.062768	-0.016829				0	
+uniprot_family	c1_seen_family	delta_comp_minus_prior_smoothed_uniprot_family	143	598	0.192982	85514	255	487	0.032077	0.008727	0.058772	-0.032077	-0.058772	-0.008727				0	
+uniprot_family	c1_seen_family	delta_esm_minus_prior_unsmoothed_uniprot_family	143	598	0.192982	85514	255	487	0.065644	0.034446	0.100519	-0.065644	-0.100519	-0.034446				0	
+uniprot_family	c1_seen_family	delta_comp_minus_prior_unsmoothed_uniprot_family	143	598	0.192982	85514	255	487	0.059797	0.027194	0.095900	-0.059797	-0.095900	-0.027194				0	
+uniprot_family	c2_unseen_family	esm	316	670	0.320487	211720	475	565	0.980781	0.955113	0.992913	0.019219	0.007087	0.044887	0.246957	0.142000	0.388105	0	
+uniprot_family	c2_unseen_family	comp	316	670	0.320487	211720	475	565	0.965596	0.936683	0.982598	0.034404	0.017402	0.063317	0.215557	0.155952	0.286744	0	
+uniprot_family	c2_unseen_family	delta_esm_minus_comp	316	670	0.320487	211720	475	565	0.015185	-0.003493	0.037673	-0.015185	-0.037673	0.003493				0	
+uniprot_family	c3_no_family_id	esm	112	527	0.175274	59024	0	510	0.968047	0.944179	0.986702	0.031953	0.013298	0.055821	0.250101	0.146751	0.374736	0	
+uniprot_family	c3_no_family_id	comp	112	527	0.175274	59024	0	510	0.960948	0.934907	0.982095	0.039052	0.017905	0.065093	0.178023	0.129387	0.234606	0	
+uniprot_family	c3_no_family_id	delta_esm_minus_comp	112	527	0.175274	59024	0	510	0.007099	-0.018956	0.034478	-0.007099	-0.034478	0.018956				0	
+uniprot_family	c4_seen_minus_unseen	contrast_esm	143 vs 316	598 vs 670		85514 vs 211720	255 vs 475	487 vs 565	0.004753	-0.011954	0.031862	-0.004753	-0.031862	0.011954				0	
+uniprot_family	c4_seen_minus_unseen	contrast_comp	143 vs 316	598 vs 670		85514 vs 211720	255 vs 475	487 vs 565	0.014091	-0.004994	0.044555	-0.014091	-0.044555	0.004994				0	
+pfam_arch	a_all_P4	esm	571	1795	0.241336	1024945	1195	1547	0.979784	0.966551	0.988638	0.020216	0.011362	0.033449	0.232645	0.170062	0.304860	0	
+pfam_arch	a_all_P4	comp	571	1795	0.241336	1024945	1195	1547	0.969604	0.955771	0.980342	0.030396	0.019658	0.044229	0.184375	0.154105	0.216978	0	
+pfam_arch	a_all_P4	prior_smoothed_pfam_arch	571	1795	0.241336	1024945	1195	1547	0.676395	0.654480	0.702609	0.323605	0.297391	0.345520	0.504338	0.443879	0.582896	0	
+pfam_arch	a_all_P4	prior_unsmoothed_pfam_arch	571	1795	0.241336	1024945	1195	1547	0.675181	0.653385	0.701424	0.324819	0.298576	0.346615				0	
+pfam_arch	a_all_P4	delta_esm_minus_comp	571	1795	0.241336	1024945	1195	1547	0.010180	-0.000952	0.021978	-0.010180	-0.021978	0.000952				0	
+pfam_arch	a_all_P4	delta_esm_minus_prior_smoothed_pfam_arch	571	1795	0.241336	1024945	1195	1547	0.303389	0.272743	0.328673	-0.303389	-0.328673	-0.272743				0	
+pfam_arch	a_all_P4	delta_comp_minus_prior_smoothed_pfam_arch	571	1795	0.241336	1024945	1195	1547	0.293209	0.261450	0.319873	-0.293209	-0.319873	-0.261450				0	
+pfam_arch	a_all_P4	delta_esm_minus_prior_unsmoothed_pfam_arch	571	1795	0.241336	1024945	1195	1547	0.304603	0.274067	0.329600	-0.304603	-0.329600	-0.274067				0	
+pfam_arch	a_all_P4	delta_comp_minus_prior_unsmoothed_pfam_arch	571	1795	0.241336	1024945	1195	1547	0.294423	0.262634	0.320844	-0.294423	-0.320844	-0.262634				0	
+pfam_arch	b1_within_family_pair_weighted	esm	69	48	0.589744	219	18	44	0.767123	0.431818	0.888889	0.232877	0.111111	0.568182				0	pair-weighted within-family
+pfam_arch	b1_within_family_pair_weighted	comp	69	48	0.589744	219	18	44	0.716895	0.458706	0.882616	0.283105	0.117384	0.541294				0	pair-weighted within-family
+pfam_arch	b1_within_family_pair_weighted	delta_esm_minus_comp	69	48	0.589744	219	18	44	0.050228	-0.181818	0.210785	-0.050228	-0.210785	0.181818				0	
+pfam_arch	b2_within_family_macro	esm	69	48	0.589744	219	18	44	0.682444	0.456950	0.804773	0.317556	0.195227	0.543050				0	macro within-family; mean families defined per draw 10.80 of 18
+pfam_arch	b2_within_family_macro	comp	69	48	0.589744	219	18	44	0.667048	0.441649	0.787500	0.332952	0.212500	0.558351				0	macro within-family; mean families defined per draw 10.80 of 18
+pfam_arch	b2_within_family_macro	delta_esm_minus_comp	69	48	0.589744	219	18	44	0.015396	-0.097088	0.141464	-0.015396	-0.141464	0.097088				0	macro within-family; mean families defined per draw 10.80 of 18
+pfam_arch	b3_leave_largest_out (PF00079)	esm	52	42	0.553191	117	17	40	0.649573	0.373485	0.777778	0.350427	0.222222	0.626515				0	pair-weighted within-family
+pfam_arch	b3_leave_largest_out (PF00079)	comp	52	42	0.553191	117	17	40	0.623932	0.401958	0.837057	0.376068	0.162943	0.598042				0	pair-weighted within-family
+pfam_arch	b3_leave_largest_out (PF00079)	delta_esm_minus_comp	52	42	0.553191	117	17	40	0.025641	-0.244456	0.227578	-0.025641	-0.227578	0.244456				0	
+pfam_arch	b4_cross_cluster_only	esm	39	33	0.541667	128	14	40	0.804688	0.372873	0.979902	0.195312	0.020098	0.627127				0	pair-weighted within-family
+pfam_arch	b4_cross_cluster_only	comp	39	33	0.541667	128	14	40	0.781250	0.436504	0.947376	0.218750	0.052624	0.563496				0	pair-weighted within-family
+pfam_arch	b4_cross_cluster_only	delta_esm_minus_comp	39	33	0.541667	128	14	40	0.023438	-0.352949	0.235306	-0.023438	-0.235306	0.352949				0	
+pfam_arch	c1_seen_family	esm	101	540	0.157566	54540	286	459	0.978420	0.957995	0.993379	0.021580	0.006621	0.042005	0.183202	0.092144	0.292545	0	
+pfam_arch	c1_seen_family	comp	101	540	0.157566	54540	286	459	0.971397	0.946779	0.987969	0.028603	0.012031	0.053221	0.149903	0.111924	0.194649	0	
+pfam_arch	c1_seen_family	prior_smoothed_pfam_arch	101	540	0.157566	54540	286	459	0.927081	0.887127	0.960401	0.072919	0.039599	0.112873	0.283827	0.251275	0.319455	0	
+pfam_arch	c1_seen_family	prior_unsmoothed_pfam_arch	101	540	0.157566	54540	286	459	0.904263	0.858267	0.945212	0.095737	0.054788	0.141733				0	
+pfam_arch	c1_seen_family	delta_esm_minus_comp	101	540	0.157566	54540	286	459	0.007022	-0.012918	0.030464	-0.007022	-0.030464	0.012918				0	
+pfam_arch	c1_seen_family	delta_esm_minus_prior_smoothed_pfam_arch	101	540	0.157566	54540	286	459	0.051338	0.021236	0.085794	-0.051338	-0.085794	-0.021236				0	
+pfam_arch	c1_seen_family	delta_comp_minus_prior_smoothed_pfam_arch	101	540	0.157566	54540	286	459	0.044316	0.006892	0.083973	-0.044316	-0.083973	-0.006892				0	
+pfam_arch	c1_seen_family	delta_esm_minus_prior_unsmoothed_pfam_arch	101	540	0.157566	54540	286	459	0.074157	0.038153	0.114186	-0.074157	-0.114186	-0.038153				0	
+pfam_arch	c1_seen_family	delta_comp_minus_prior_unsmoothed_pfam_arch	101	540	0.157566	54540	286	459	0.067134	0.024175	0.112805	-0.067134	-0.112805	-0.024175				0	
+pfam_arch	c2_unseen_family	esm	391	1175	0.249681	459425	909	975	0.982942	0.965377	0.992843	0.017058	0.007157	0.034623	0.204396	0.128529	0.297262	0	
+pfam_arch	c2_unseen_family	comp	391	1175	0.249681	459425	909	975	0.970561	0.952693	0.983115	0.029439	0.016885	0.047307	0.186642	0.147443	0.230758	0	
+pfam_arch	c2_unseen_family	delta_esm_minus_comp	391	1175	0.249681	459425	909	975	0.012381	-0.002268	0.027703	-0.012381	-0.027703	0.002268				0	
+pfam_arch	c3_no_family_id	esm	79	80	0.496855	6320	0	135	0.956646	0.919539	0.983304	0.043354	0.016696	0.080461	0.710195	0.376328	1.119101	0	
+pfam_arch	c3_no_family_id	comp	79	80	0.496855	6320	0	135	0.949051	0.904565	0.981586	0.050949	0.018414	0.095435	0.301020	0.181457	0.455708	0	
+pfam_arch	c3_no_family_id	delta_esm_minus_comp	79	80	0.496855	6320	0	135	0.007595	-0.033682	0.050982	-0.007595	-0.050982	0.033682				0	
+pfam_arch	c4_seen_minus_unseen	contrast_esm	101 vs 391	540 vs 1175		54540 vs 459425	286 vs 909	459 vs 975	-0.004522	-0.027219	0.018889	0.004522	-0.018889	0.027219				0	
+pfam_arch	c4_seen_minus_unseen	contrast_comp	101 vs 391	540 vs 1175		54540 vs 459425	286 vs 909	459 vs 975	0.000836	-0.026126	0.026189	-0.000836	-0.026189	0.026126				0	

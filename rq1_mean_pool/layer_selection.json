@@ -1,0 +1,42 @@
+{
+ "criterion": "highest P3 AUROC of the 1,280-d full-sequence mean-pool ESM-only probe; exact ties -> lower layer index",
+ "differs_from_original_sweep": "original layer_sweep/v1 selected on comp_plus_esm (2,601-d) P3 AUROC -> layer 26",
+ "selected_layer": 32,
+ "selected_P3_auroc": 0.987589,
+ "runner_up": {
+  "layer": 33,
+  "P3_auroc": 0.986877,
+  "margin": 0.000712
+ },
+ "top5": [
+  [
+   32,
+   0.987589
+  ],
+  [
+   33,
+   0.986877
+  ],
+  [
+   31,
+   0.985748
+  ],
+  [
+   29,
+   0.985703
+  ],
+  [
+   24,
+   0.985025
+  ]
+ ],
+ "n_layers_within_0.001_of_best": 2,
+ "layer_26_mean_P3_auroc": 0.984448,
+ "layer_26_concat_P3_auroc": 0.989305,
+ "all_33_concat_fits_reproduce_saved": true,
+ "n_nonconverged_fits": 0,
+ "max_n_iter": 185,
+ "p3_layer_sweep_tsv_sha256": "8ce0b29387fb3dcc747a7a1070f3ee83f34b20bc06e6e72041832b33d5502bfe",
+ "frozen_before_any_P4_prediction": true,
+ "frozen_at_utc": "2026-12-06T23:32:46+00:00"
+}

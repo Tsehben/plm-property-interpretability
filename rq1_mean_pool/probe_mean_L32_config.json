@@ -1,0 +1,40 @@
+{
+ "artifact": "frozen 1,280-d full-sequence mean-pool ESM-2 650M probe, block 32",
+ "selected_layer": 32,
+ "selection": "rq1_mean_pool/layer_selection.json (P3 only, frozen before P4)",
+ "feature": {
+  "definition": "mean over residue tokens h[1:1+L] of HF hidden_states[layer], L = min(len(seq), 1022); <cls>, <eos>, padding excluded",
+  "dims": 1280,
+  "source": "layer_sweep/v1/emb_store/layer_32.float16 columns [0:1280]",
+  "source_sha256": "c30918b7996b40a22112438e3fa36710eeb584019368260c165ea0dbfa8bcd86",
+  "stored_dtype": "float16, cast to float64",
+  "model": "facebook/esm2_t33_650M_UR50D (frozen, eval, float16 compute, float32 pooling)"
+ },
+ "preprocessing": "StandardScaler fit on P1+P2 only (scaler_mean, scaler_scale in npz)",
+ "classifier": {
+  "estimator": "sklearn LogisticRegression",
+  "penalty": "l2",
+  "C": 1.0,
+  "solver": "lbfgs",
+  "max_iter": 5000,
+  "random_state": 42,
+  "class_weight": null,
+  "cv": "none (C fixed, identical to layer_sweep/v1 frozen_protocol.json)",
+  "n_iter": 84,
+  "converged": true
+ },
+ "fit_set": {
+  "partitions": [
+   "1",
+   "2"
+  ],
+  "n": 5190
+ },
+ "label_coding": {
+  "1": "Extracellular",
+  "0": "Cytoplasm"
+ },
+ "scoring": "log_odds = ((x - scaler_mean) / scaler_scale) @ coef + intercept; prob = expit(log_odds)",
+ "P3_auroc": 0.987589,
+ "P0": "never read"
+}

@@ -1,0 +1,343 @@
+{
+ "label": "RQ1 mean-pool re-run. Development evaluation on P4 (P4 is NOT a fresh test set; it has carried earlier analyses). P0 never read.",
+ "selected_layer": 32,
+ "selected_P3_auroc": 0.987589,
+ "P4": {
+  "n": 2366,
+  "n_extracellular": 571,
+  "n_cytoplasm": 1795,
+  "n_clusters_id30": 1547
+ },
+ "bootstrap": {
+  "type": "paired whole-cluster, 30% identity clusters, unstratified",
+  "B": 10000,
+  "seed": 42,
+  "interval": "percentile 95%",
+  "n_undefined_resamples_excluded": 0,
+  "draws": "identical to layer_sweep/run_sweep_v2.py pboot()",
+  "reproduction_check_layer26_esm_vs_comp": {
+   "saved": {
+    "delta_auroc": 0.013298,
+    "auroc_ci95": [
+     0.004658,
+     0.023729
+    ],
+    "ap_ci95": [
+     0.020891,
+     0.086497
+    ]
+   },
+   "reproduced": {
+    "delta_auroc": 0.013298,
+    "auroc_ci95": [
+     0.004658,
+     0.023729
+    ],
+    "ap_ci95": [
+     0.020891,
+     0.086497
+    ]
+   }
+  }
+ },
+ "metric_notes": {
+  "log_loss": "mean binary cross-entropy, natural log, exact from log-odds (no clipping)",
+  "error_rate": "1 - AUROC, as specified for RQ1; not a misclassification rate",
+  "misclassification_at_0p5": "fraction misclassified at prob 0.5; supplementary"
+ },
+ "arms": {
+  "mean_L32": {
+   "description": "1,280-d full-sequence mean pool, block 32 (new, P3-selected)",
+   "auroc": {
+    "value": 0.979784,
+    "ci95": [
+     0.966551,
+     0.988638
+    ]
+   },
+   "average_precision": {
+    "value": 0.956151,
+    "ci95": [
+     0.920954,
+     0.978489
+    ]
+   },
+   "log_loss": {
+    "value": 0.232645,
+    "ci95": [
+     0.170062,
+     0.30486
+    ]
+   },
+   "error_rate": {
+    "value": 0.020216,
+    "ci95": [
+     0.011362,
+     0.033449
+    ]
+   },
+   "misclassification_at_0p5": {
+    "value": 0.044379,
+    "ci95": [
+     0.034582,
+     0.055234
+    ]
+   }
+  },
+  "comp": {
+   "description": "41-d composition + length baseline (original-run parameters)",
+   "auroc": {
+    "value": 0.969604,
+    "ci95": [
+     0.955771,
+     0.980342
+    ]
+   },
+   "average_precision": {
+    "value": 0.918208,
+    "ci95": [
+     0.855086,
+     0.958493
+    ]
+   },
+   "log_loss": {
+    "value": 0.184375,
+    "ci95": [
+     0.154105,
+     0.216978
+    ]
+   },
+   "error_rate": {
+    "value": 0.030396,
+    "ci95": [
+     0.019658,
+     0.044229
+    ]
+   },
+   "misclassification_at_0p5": {
+    "value": 0.066357,
+    "ci95": [
+     0.052017,
+     0.083177
+    ]
+   }
+  },
+  "concat_L26": {
+   "description": "2,560-d concat(full mean, first-30 mean), block 26 (original-run parameters)",
+   "auroc": {
+    "value": 0.982902,
+    "ci95": [
+     0.972293,
+     0.990527
+    ]
+   },
+   "average_precision": {
+    "value": 0.963673,
+    "ci95": [
+     0.932354,
+     0.982288
+    ]
+   },
+   "log_loss": {
+    "value": 0.192381,
+    "ci95": [
+     0.138686,
+     0.252897
+    ]
+   },
+   "error_rate": {
+    "value": 0.017098,
+    "ci95": [
+     0.009473,
+     0.027707
+    ]
+   },
+   "misclassification_at_0p5": {
+    "value": 0.032967,
+    "ci95": [
+     0.024159,
+     0.042864
+    ]
+   }
+  },
+  "mean_L26": {
+   "description": "1,280-d full-sequence mean pool, block 26 (secondary)",
+   "auroc": {
+    "value": 0.972916,
+    "ci95": [
+     0.956806,
+     0.984429
+    ]
+   },
+   "average_precision": {
+    "value": 0.945719,
+    "ci95": [
+     0.906185,
+     0.97226
+    ]
+   },
+   "log_loss": {
+    "value": 0.276789,
+    "ci95": [
+     0.200894,
+     0.364699
+    ]
+   },
+   "error_rate": {
+    "value": 0.027084,
+    "ci95": [
+     0.015571,
+     0.043194
+    ]
+   },
+   "misclassification_at_0p5": {
+    "value": 0.050719,
+    "ci95": [
+     0.03843,
+     0.064877
+    ]
+   }
+  }
+ },
+ "comparisons": [
+  {
+   "comparison": "mean_L32_minus_comp",
+   "role": "primary: new mean-pool probe vs composition+length baseline",
+   "n": 2366,
+   "n_clusters": 1547,
+   "auroc": {
+    "delta": 0.01018,
+    "ci95": [
+     -0.000952,
+     0.021978
+    ],
+    "ci95_excludes_zero": false
+   },
+   "average_precision": {
+    "delta": 0.037944,
+    "ci95": [
+     0.015123,
+     0.078556
+    ],
+    "ci95_excludes_zero": true
+   },
+   "log_loss": {
+    "delta": 0.04827,
+    "ci95": [
+     -0.008336,
+     0.112458
+    ],
+    "ci95_excludes_zero": false
+   },
+   "error_rate": {
+    "delta": -0.01018,
+    "ci95": [
+     -0.021978,
+     0.000952
+    ],
+    "ci95_excludes_zero": false
+   },
+   "misclassification_at_0p5": {
+    "delta": -0.021978,
+    "ci95": [
+     -0.037616,
+     -0.007792
+    ],
+    "ci95_excludes_zero": true
+   }
+  },
+  {
+   "comparison": "mean_L32_minus_concat_L26",
+   "role": "primary: new mean-pool probe vs previous 2,560-d concat layer-26 probe",
+   "n": 2366,
+   "n_clusters": 1547,
+   "auroc": {
+    "delta": -0.003118,
+    "ci95": [
+     -0.010762,
+     0.003829
+    ],
+    "ci95_excludes_zero": false
+   },
+   "average_precision": {
+    "delta": -0.007522,
+    "ci95": [
+     -0.021153,
+     0.002122
+    ],
+    "ci95_excludes_zero": false
+   },
+   "log_loss": {
+    "delta": 0.040264,
+    "ci95": [
+     -0.004016,
+     0.085163
+    ],
+    "ci95_excludes_zero": false
+   },
+   "error_rate": {
+    "delta": 0.003118,
+    "ci95": [
+     -0.003829,
+     0.010762
+    ],
+    "ci95_excludes_zero": false
+   },
+   "misclassification_at_0p5": {
+    "delta": 0.011412,
+    "ci95": [
+     0.002628,
+     0.020343
+    ],
+    "ci95_excludes_zero": true
+   }
+  },
+  {
+   "comparison": "mean_L26_minus_concat_L26",
+   "role": "secondary: pooling-only contrast at fixed layer 26 (not selected; not a replacement)",
+   "n": 2366,
+   "n_clusters": 1547,
+   "auroc": {
+    "delta": -0.009987,
+    "ci95": [
+     -0.019801,
+     -0.00267
+    ],
+    "ci95_excludes_zero": true
+   },
+   "average_precision": {
+    "delta": -0.017954,
+    "ci95": [
+     -0.034462,
+     -0.006848
+    ],
+    "ci95_excludes_zero": true
+   },
+   "log_loss": {
+    "delta": 0.084408,
+    "ci95": [
+     0.033475,
+     0.141483
+    ],
+    "ci95_excludes_zero": true
+   },
+   "error_rate": {
+    "delta": 0.009987,
+    "ci95": [
+     0.00267,
+     0.019801
+    ],
+    "ci95_excludes_zero": true
+   },
+   "misclassification_at_0p5": {
+    "delta": 0.017751,
+    "ci95": [
+     0.00722,
+     0.029838
+    ],
+    "ci95_excludes_zero": true
+   }
+  }
+ ],
+ "elapsed_s": 32.7
+}
