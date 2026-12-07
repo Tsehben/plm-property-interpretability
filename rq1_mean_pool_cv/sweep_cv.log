@@ -1,0 +1,95 @@
+folds [{'fold': 0, 'n': 1031, 'ex': 264, 'clusters': 677}, {'fold': 1, 'n': 1010, 'ex': 241, 'clusters': 648}, {'fold': 2, 'n': 1090, 'ex': 254, 'clusters': 678}, {'fold': 3, 'n': 1092, 'ex': 316, 'clusters': 651}, {'fold': 4, 'n': 967, 'ex': 261, 'clusters': 650}]
+L 1 C=0.01 cvAUROC=0.9333 P3=0.925519 max|z|=15.5 conv=True (385s)
+L 2 C=0.1 cvAUROC=0.9660 P3=0.960249 max|z|=42.8 conv=True (394s)
+L 3 C=0.001 cvAUROC=0.9876 P3=0.987599 max|z|=7.5 conv=True (396s)
+L 4 C=0.001 cvAUROC=0.9877 P3=0.988893 max|z|=8.1 conv=True (397s)
+L 5 C=0.001 cvAUROC=0.9886 P3=0.989619 max|z|=7.7 conv=True (399s)
+L 6 C=0.001 cvAUROC=0.9886 P3=0.987900 max|z|=7.1 conv=True (400s)
+L 7 C=0.001 cvAUROC=0.9886 P3=0.987908 max|z|=7.4 conv=True (401s)
+L 8 C=0.001 cvAUROC=0.9891 P3=0.989258 max|z|=7.6 conv=True (433s)
+L 9 C=0.001 cvAUROC=0.9893 P3=0.989386 max|z|=7.7 conv=True (434s)
+L10 C=0.001 cvAUROC=0.9901 P3=0.987448 max|z|=7.7 conv=True (436s)
+L11 C=0.001 cvAUROC=0.9895 P3=0.987799 max|z|=8.5 conv=True (501s)
+L12 C=0.001 cvAUROC=0.9881 P3=0.987256 max|z|=7.7 conv=True (503s)
+L13 C=0.001 cvAUROC=0.9881 P3=0.988178 max|z|=7.8 conv=True (504s)
+L14 C=0.001 cvAUROC=0.9867 P3=0.987927 max|z|=7.8 conv=True (506s)
+L15 C=0.0001 cvAUROC=0.9877 P3=0.985799 max|z|=4.2 conv=True (508s)
+L16 C=0.001 cvAUROC=0.9879 P3=0.988748 max|z|=8.2 conv=True (553s)
+L17 C=0.001 cvAUROC=0.9872 P3=0.987753 max|z|=7.4 conv=True (554s)
+L18 C=0.0001 cvAUROC=0.9872 P3=0.986164 max|z|=4.2 conv=True (556s)
+L19 C=0.0001 cvAUROC=0.9872 P3=0.988211 max|z|=4.2 conv=True (558s)
+L20 C=0.0001 cvAUROC=0.9860 P3=0.988695 max|z|=4.0 conv=True (559s)
+L21 C=0.0001 cvAUROC=0.9862 P3=0.988307 max|z|=4.0 conv=True (561s)
+L22 C=0.0001 cvAUROC=0.9864 P3=0.988635 max|z|=4.1 conv=True (562s)
+L23 C=0.0001 cvAUROC=0.9867 P3=0.988366 max|z|=4.3 conv=True (564s)
+L24 C=0.0001 cvAUROC=0.9870 P3=0.987803 max|z|=4.4 conv=True (566s)
+L25 C=0.0001 cvAUROC=0.9870 P3=0.988020 max|z|=4.4 conv=True (567s)
+L26 C=0.0001 cvAUROC=0.9876 P3=0.988066 max|z|=4.5 conv=True (569s)
+L27 C=0.0001 cvAUROC=0.9881 P3=0.988763 max|z|=4.5 conv=True (571s)
+L28 C=0.0001 cvAUROC=0.9879 P3=0.989108 max|z|=4.6 conv=True (572s)
+L29 C=0.0001 cvAUROC=0.9878 P3=0.989994 max|z|=4.6 conv=True (574s)
+L30 C=0.0001 cvAUROC=0.9888 P3=0.991589 max|z|=4.7 conv=True (575s)
+L31 C=0.0001 cvAUROC=0.9889 P3=0.991696 max|z|=4.5 conv=True (577s)
+L32 C=0.0001 cvAUROC=0.9887 P3=0.990975 max|z|=4.6 conv=True (578s)
+L33 C=0.001 cvAUROC=0.9872 P3=0.991499 max|z|=6.9 conv=True (580s)
+comp21 C=10 P3=0.823526
+
+*** SELECTION FROZEN ***
+{
+ "selected_layer": 31,
+ "selected_C": 0.0001,
+ "selected_P3_auroc": 0.991696,
+ "runner_up": {
+  "layer": 30,
+  "C": 0.0001,
+  "P3_auroc": 0.991589
+ },
+ "top5": [
+  [
+   31,
+   0.0001,
+   0.991696
+  ],
+  [
+   30,
+   0.0001,
+   0.991589
+  ],
+  [
+   33,
+   0.001,
+   0.991499
+  ],
+  [
+   32,
+   0.0001,
+   0.990975
+  ],
+  [
+   29,
+   0.0001,
+   0.989994
+  ]
+ ],
+ "layer_32_tuned": {
+  "C": 0.0001,
+  "P3_auroc": 0.990975
+ },
+ "layer_32_C1_reference_P3_auroc": 0.987589,
+ "C_counts_over_layers": {
+  "0.0001": 16,
+  "0.001": 15,
+  "0.01": 1,
+  "0.1": 1,
+  "1.0": 0,
+  "10.0": 0
+ },
+ "comp21": {
+  "definition": "20 standard-AA counts / full length + ln(full length); whole sequence, no 1,022 cap, no first-30 block",
+  "C": 10.0,
+  "P3_auroc": 0.823526
+ },
+ "n_nonconverged_cv_fits": 0
+}
+elapsed 580s
+exit 0

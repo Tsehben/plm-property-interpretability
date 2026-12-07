@@ -53,3 +53,7 @@ DeepLoc2/raw/*.csv
 # 33 per-layer float16 files (~52 MB each) extracted by the layer sweep.
 # Too large for GitHub; regenerate with the committed layer_sweep/ scripts.
 layer_sweep/v1/emb_store/
+
+# --- SignalP 6.0: academic licence, do not redistribute --------------------
+# Downloaded from DTU under licence; keep local only.
+signal6/

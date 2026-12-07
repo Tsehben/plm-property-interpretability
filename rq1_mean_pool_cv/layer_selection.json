@@ -1,0 +1,95 @@
+{
+ "criterion": "highest P3 AUROC of the 1,280-d full-sequence mean-pool ESM-only probe, each layer at its grouped-CV C; exact ties -> lower layer",
+ "C_selection": "5-fold grouped CV on P1+P2 (30%-identity clusters, folds = SHA256(\"rq1-mean-pool-cv-v1:\"+cluster)[:16] mod 5); grid [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0]; StandardScaler refit inside every fold; highest mean fold AUROC (decision function); ties -> smaller C",
+ "selected_layer": 31,
+ "selected_C": 0.0001,
+ "selected_P3_auroc": 0.991696,
+ "selected_cv_mean_auroc": 0.988915,
+ "runner_up": {
+  "layer": 30,
+  "C": 0.0001,
+  "P3_auroc": 0.991589
+ },
+ "top5": [
+  [
+   31,
+   0.0001,
+   0.991696
+  ],
+  [
+   30,
+   0.0001,
+   0.991589
+  ],
+  [
+   33,
+   0.001,
+   0.991499
+  ],
+  [
+   32,
+   0.0001,
+   0.990975
+  ],
+  [
+   29,
+   0.0001,
+   0.989994
+  ]
+ ],
+ "layer_32_tuned": {
+  "C": 0.0001,
+  "P3_auroc": 0.990975
+ },
+ "layer_32_C1_reference_P3_auroc": 0.987589,
+ "C_counts_over_layers": {
+  "0.0001": 16,
+  "0.001": 15,
+  "0.01": 1,
+  "0.1": 1,
+  "1.0": 0,
+  "10.0": 0
+ },
+ "comp21": {
+  "definition": "20 standard-AA counts / full length + ln(full length); whole sequence, no 1,022 cap, no first-30 block",
+  "C": 10.0,
+  "P3_auroc": 0.823526
+ },
+ "fold_sizes": [
+  {
+   "fold": 0,
+   "n": 1031,
+   "ex": 264,
+   "clusters": 677
+  },
+  {
+   "fold": 1,
+   "n": 1010,
+   "ex": 241,
+   "clusters": 648
+  },
+  {
+   "fold": 2,
+   "n": 1090,
+   "ex": 254,
+   "clusters": 678
+  },
+  {
+   "fold": 3,
+   "n": 1092,
+   "ex": 316,
+   "clusters": 651
+  },
+  {
+   "fold": 4,
+   "n": 967,
+   "ex": 261,
+   "clusters": 650
+  }
+ ],
+ "n_nonconverged_final_fits": 0,
+ "n_nonconverged_cv_fits": 0,
+ "p3_layer_sweep_tsv_sha256": "fd8a8eb2f4f4132f737e9dbd19c65bc4268301e67765e39a396f51cfe5d483d1",
+ "frozen_before_any_P4_prediction": true,
+ "frozen_at_utc": "2026-12-07T06:16:12+00:00"
+}

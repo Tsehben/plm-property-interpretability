@@ -1,0 +1,38 @@
+{
+ "esm_probe": {
+  "layer": 31,
+  "C": 0.0001,
+  "n_iter": 14,
+  "converged": true,
+  "feature": "mean over residue tokens h[1:1+L], L = min(len, 1022); <cls>/<eos>/padding excluded; layer_sweep/v1/emb_store/layer_31.float16 cols [0:1280]",
+  "source_sha256": "ad45fd7e5bc9b5226ef7050a7fcfb84c40b8c0cddca29051bc0158b229e522b2"
+ },
+ "comp21_probe": {
+  "C": 10.0,
+  "n_iter": 22,
+  "definition": "20 standard-AA counts / full length + ln(full length); whole sequence, no 1,022 cap, no first-30 block"
+ },
+ "classifier": {
+  "estimator": "sklearn LogisticRegression",
+  "penalty": "l2",
+  "solver": "lbfgs",
+  "max_iter": 5000,
+  "random_state": 42,
+  "class_weight": null,
+  "scaler": "StandardScaler fit on P1+P2 (and refit inside each CV fold)"
+ },
+ "C_selection": "5-fold grouped CV on P1+P2 (30%-identity clusters, folds = SHA256(\"rq1-mean-pool-cv-v1:\"+cluster)[:16] mod 5); grid [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0]; StandardScaler refit inside every fold; highest mean fold AUROC (decision function); ties -> smaller C",
+ "fit_set": {
+  "partitions": [
+   "1",
+   "2"
+  ],
+  "n": 5190
+ },
+ "label_coding": {
+  "1": "Extracellular",
+  "0": "Cytoplasm"
+ },
+ "scoring": "log_odds = ((x - scaler_mean) / scaler_scale) @ coef + intercept; prob = expit(log_odds)",
+ "P0": "never read"
+}

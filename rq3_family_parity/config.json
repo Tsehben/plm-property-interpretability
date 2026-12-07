@@ -1,0 +1,207 @@
+{
+ "frozen_before_P4_scoring": true,
+ "frozen_at_utc": "2026-12-07T06:49:09+00:00",
+ "scope": "P4 only (2,366 proteins, 1,547 30%-identity clusters). No refits; scores are the saved rq1_mean_pool_cv log-odds. P0 never read (absent from in_core manifest). SignalP 6.0 never loaded.",
+ "scores": {
+  "esm": "rq1_mean_pool_cv/p4_log_odds_all_arms.npz key esm_cv (tuned-C mean pool, layer 31, C=1e-4)",
+  "comp21": "same npz, key comp21 (PRIMARY parity baseline: 20 AA fractions + ln length, grouped-CV C)",
+  "comp41": "same npz, key comp41 (secondary: 41-d composition + first-30, original-run parameters)",
+  "family_prior": "secondary: P1+P2 smoothed family EX rate (see d_family_prior)",
+  "ranking": "AUROC on prob = expit(log_odds); prior ranked on its probability"
+ },
+ "family_schemes": {
+  "primary_pfam_any": {
+   "source": "concept_table/concept_pfam_long.tsv (UniProt Pfam cross-references, all entry types)",
+   "rule": "each protein keeps its SET of Pfam IDs; two proteins match if they share >= 1 Pfam ID; each unique EX-CY pair counted once (nesg metrics.within_family_pairs convention)",
+   "difference_from_nesg": "NESG uses GA-passing hmmscan hits with clan e-value competition (overlapping same-clan hits keep the best e-value). Domain coordinates and e-values are not cached locally, so clan resolution is NOT applied here: proteins keep every recorded Pfam ID, which can create extra shared-family pairs via clan-overlap duplicates."
+  },
+  "secondary_uniprot_family": {
+   "source": "annotation_readiness/out/annotation_primary.tsv family_similarity_text",
+   "rule": "identical to rq3_family_matching (plain family level, first segment fallback); single label, so share-any reduces to exact match"
+  }
+ },
+ "within_family": {
+  "all": "AUROC over all 2,366 P4 proteins",
+  "eligible": "proteins appearing in >= 1 within-family pair (= members of >= 1 mixed-label family)",
+  "matched": "AUROC over eligible proteins using ALL their EX-CY pairs",
+  "within": "pair-weighted AUROC over unique within-family pairs (ties 1/2)",
+  "headline": "matched - within, paired cluster bootstrap (isolates the family effect from subset selection)",
+  "macro": "unweighted mean of per-family AUROC over mixed-label families (a pair shared by several families counts in each); in a draw, families with zero pair weight are dropped",
+  "leave_largest_out": "remove the family with most unique pairs from every protein's set, rebuild eligible proteins and unique pairs (pairs that also share another family survive)",
+  "unseen_population_diagnostic": "headline recomputed with both pair endpoints restricted to unseen_only (P1+P2+P3 ref)"
+ },
+ "novelty": {
+  "primary_reference": "P1+P2+P3 (= NESG train + validation)",
+  "secondary_reference": "P1+P2",
+  "categories": {
+   "unannotated": "no family ID",
+   "unseen_only": "no ID in reference",
+   "seen_only": "all IDs in reference",
+   "mixed": "some but not all IDs in reference"
+  },
+  "contrast": "paired seen_only - unseen_only"
+ },
+ "d_family_prior": {
+  "fit_on": "P1+P2 labels only",
+  "global_prior": 0.25741811175337187,
+  "A": 5.0,
+  "rate": "(ex + A * pi) / (n + A) per family",
+  "protein_score": "mean smoothed rate over the protein's families present in P1+P2; global prior if none",
+  "table": "rq3_family_parity/family_prior_p1p2.tsv"
+ },
+ "bootstrap": {
+  "type": "paired whole-cluster, 30% identity, all 1,547 P4 clusters resampled for every stratum",
+  "B": 10000,
+  "seed": 42,
+  "interval": "percentile 95%",
+  "pair_weight": "w_i * w_j",
+  "undefined": "draws with a class (or no pairs) absent are excluded per metric and counted"
+ },
+ "metrics": {
+  "primary": "AUROC [95% CI]",
+  "secondary": "log-loss (mean BCE, natural log) where a protein set is defined; prevalence differs between strata, so log-loss is not comparable across strata"
+ },
+ "label_derived_facts": {
+  "pfam_any": {
+   "n_mixed_families_P4": 40,
+   "n_unique_pairs_P4": 448,
+   "n_pairs_counted_per_family_sum": 489,
+   "n_eligible_proteins": 213,
+   "n_eligible_ex": 107,
+   "n_eligible_cy": 106,
+   "n_eligible_clusters": 101,
+   "largest_mixed_family": "PF00079",
+   "largest_family_pairs": 102,
+   "top10_mixed_families_by_pairs": [
+    [
+     "PF00079",
+     102
+    ],
+    [
+     "PF07679",
+     80
+    ],
+    [
+     "PF13927",
+     45
+    ],
+    [
+     "PF00110",
+     44
+    ],
+    [
+     "PF07714",
+     22
+    ],
+    [
+     "PF00031",
+     21
+    ],
+    [
+     "PF07707",
+     18
+    ],
+    [
+     "PF00041",
+     14
+    ],
+    [
+     "PF00160",
+     14
+    ],
+    [
+     "PF00085",
+     12
+    ]
+   ],
+   "leave_largest_out_pairs": 346,
+   "leave_largest_out_families": 39,
+   "novelty_P123_counts": {
+    "seen_only": 1099,
+    "unseen_only": 711,
+    "mixed": 397,
+    "unannotated": 159
+   },
+   "novelty_P12_counts": {
+    "seen_only": 938,
+    "unseen_only": 831,
+    "mixed": 438,
+    "unannotated": 159
+   }
+  },
+  "uniprot_family": {
+   "n_mixed_families_P4": 14,
+   "n_unique_pairs_P4": 223,
+   "n_pairs_counted_per_family_sum": 223,
+   "n_eligible_proteins": 111,
+   "n_eligible_ex": 66,
+   "n_eligible_cy": 45,
+   "n_eligible_clusters": 41,
+   "largest_mixed_family": "serpin family",
+   "largest_family_pairs": 102,
+   "top10_mixed_families_by_pairs": [
+    [
+     "serpin family",
+     102
+    ],
+    [
+     "Wnt family",
+     44
+    ],
+    [
+     "cystatin family",
+     21
+    ],
+    [
+     "cyclophilin-type PPIase family",
+     14
+    ],
+    [
+     "Tyr protein kinase family",
+     12
+    ],
+    [
+     "heat shock protein 70 family",
+     6
+    ],
+    [
+     "peptidase A1 family",
+     6
+    ],
+    [
+     "PMEI family",
+     5
+    ],
+    [
+     "UDPGP type 1 family",
+     4
+    ],
+    [
+     "amidase family",
+     3
+    ]
+   ],
+   "leave_largest_out_pairs": 121,
+   "leave_largest_out_families": 13,
+   "novelty_P123_counts": {
+    "seen_only": 864,
+    "unseen_only": 863,
+    "unannotated": 639
+   },
+   "novelty_P12_counts": {
+    "unseen_only": 986,
+    "seen_only": 741,
+    "unannotated": 639
+   }
+  }
+ },
+ "input_sha256": {
+  "manifest": "783931349700b3082cac37edc5a2729e9b439cdb98bb7824a8c30e206ab2adb1",
+  "clusters": "79b4d7205ea3c3dd6c5a896ab0904242b4ca31b2cd49718340f16a5bc39189ac",
+  "uniprot_family_text": "de7dfe52dd2eacfb881ce2053b3d4dc94ed5d67a485c6ca80ae7ebce48097e67",
+  "pfam_long": "6d1db15f95c2c0b9e48cfc3f7b2424a87d4a9edeb5f8aaab30afbf66f1d4951b",
+  "scores_npz": "457f614ecff0b211ee2d3c34affd624c09ac31b3248637a3b9049932796c96d8",
+  "scores_tsv": "15f59c4069ff5f4a31f97bab68d87888ce939a92c0fbf90006d90bd90f3d8dd1",
+  "rq1cv_summary": "87aa212444ddab45085dd8fa39377094723288706bbcf398380fe323b35cf282"
+ }
+}

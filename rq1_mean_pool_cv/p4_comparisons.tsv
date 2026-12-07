@@ -1,0 +1,17 @@
+comparison	metric	delta	ci95_lo	ci95_hi	ci95_excludes_zero
+esm_cv_minus_comp21	auroc	0.133595	0.091881	0.183734	1
+esm_cv_minus_comp21	log_loss	-0.217326	-0.251859	-0.183716	1
+esm_cv_minus_comp41	auroc	0.019394	0.010095	0.031426	1
+esm_cv_minus_comp41	log_loss	-0.030001	-0.057318	-0.005206	1
+esm_C1_L32_minus_comp21	auroc	0.124381	0.084585	0.17307	1
+esm_C1_L32_minus_comp21	log_loss	-0.139055	-0.205448	-0.069478	1
+esm_C1_L32_minus_comp41	auroc	0.01018	-0.000952	0.021978	0
+esm_C1_L32_minus_comp41	log_loss	0.04827	-0.008336	0.112458	0
+esm_cv_minus_esm_C1_L32	auroc	0.009214	0.003713	0.017212	1
+esm_cv_minus_esm_C1_L32	log_loss	-0.078271	-0.138627	-0.025094	1
+comp21_minus_comp41	auroc	-0.114201	-0.161637	-0.076563	1
+comp21_minus_comp41	log_loss	0.187325	0.14793	0.227093	1
+esm_cv_L32_minus_comp21	auroc	0.133661	0.091854	0.183767	1
+esm_cv_L32_minus_comp21	log_loss	-0.217873	-0.252135	-0.184659	1
+esm_cv_L32_minus_esm_C1_L32	auroc	0.00928	0.004173	0.016682	1
+esm_cv_L32_minus_esm_C1_L32	log_loss	-0.078818	-0.139357	-0.025481	1

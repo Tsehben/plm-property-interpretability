@@ -1,0 +1,331 @@
+{
+ "label": "RQ1 parity-aligned refit (grouped-CV C). Development evaluation on P4; P0 never read.",
+ "selection": {
+  "selected_layer": 31,
+  "selected_C": 0.0001,
+  "selected_P3_auroc": 0.991696,
+  "layer_32_tuned": {
+   "C": 0.0001,
+   "P3_auroc": 0.990975
+  },
+  "comp21": {
+   "definition": "20 standard-AA counts / full length + ln(full length); whole sequence, no 1,022 cap, no first-30 block",
+   "C": 10.0,
+   "P3_auroc": 0.823526
+  }
+ },
+ "P4": {
+  "n": 2366,
+  "n_extracellular": 571,
+  "n_cytoplasm": 1795,
+  "n_clusters_id30": 1547
+ },
+ "bootstrap": {
+  "type": "paired whole-cluster, 30% identity",
+  "B": 10000,
+  "seed": 42,
+  "draws": "identical to rq1_mean_pool",
+  "n_undefined": 0,
+  "reproduction_check_rq1_mean_L32_minus_comp": {
+   "auroc": [
+    -0.000952,
+    0.021978
+   ],
+   "log_loss": [
+    -0.008336,
+    0.112458
+   ]
+  }
+ },
+ "metric_notes": {
+  "error_rate": "1 - AUROC",
+  "log_loss": "mean BCE (natural log), exact from log-odds, no clipping"
+ },
+ "arms": {
+  "esm_cv": {
+   "description": "NEW tuned-C mean-pool ESM-2, layer 31, C=0.0001",
+   "auroc": {
+    "value": 0.988998,
+    "ci95": [
+     0.981748,
+     0.993938
+    ]
+   },
+   "error_rate": {
+    "value": 0.011002,
+    "ci95": [
+     0.006062,
+     0.018252
+    ]
+   },
+   "log_loss": {
+    "value": 0.154374,
+    "ci95": [
+     0.137789,
+     0.172382
+    ]
+   },
+   "max_abs_log_odds": 4.551,
+   "median_abs_log_odds": 2.734
+  },
+  "esm_C1_L32": {
+   "description": "REFERENCE C=1 mean-pool ESM-2, layer 32",
+   "auroc": {
+    "value": 0.979784,
+    "ci95": [
+     0.966551,
+     0.988638
+    ]
+   },
+   "error_rate": {
+    "value": 0.020216,
+    "ci95": [
+     0.011362,
+     0.033449
+    ]
+   },
+   "log_loss": {
+    "value": 0.232645,
+    "ci95": [
+     0.170062,
+     0.30486
+    ]
+   },
+   "max_abs_log_odds": 37.168,
+   "median_abs_log_odds": 11.456
+  },
+  "esm_cv_L32": {
+   "description": "SECONDARY tuned-C mean-pool ESM-2, layer 32, C=0.0001",
+   "auroc": {
+    "value": 0.989064,
+    "ci95": [
+     0.981309,
+     0.994195
+    ]
+   },
+   "error_rate": {
+    "value": 0.010936,
+    "ci95": [
+     0.005805,
+     0.018691
+    ]
+   },
+   "log_loss": {
+    "value": 0.153827,
+    "ci95": [
+     0.137154,
+     0.171869
+    ]
+   },
+   "max_abs_log_odds": 4.644,
+   "median_abs_log_odds": 2.781
+  },
+  "comp21": {
+   "description": "NEW 21-d composition + ln(length), C=10",
+   "auroc": {
+    "value": 0.855403,
+    "ci95": [
+     0.80264,
+     0.899882
+    ]
+   },
+   "error_rate": {
+    "value": 0.144597,
+    "ci95": [
+     0.100118,
+     0.19736
+    ]
+   },
+   "log_loss": {
+    "value": 0.3717,
+    "ci95": [
+     0.329305,
+     0.415325
+    ]
+   },
+   "max_abs_log_odds": 7.241,
+   "median_abs_log_odds": 2.031
+  },
+  "comp41": {
+   "description": "REFERENCE 41-d composition + first-30 (original-run, C=1)",
+   "auroc": {
+    "value": 0.969604,
+    "ci95": [
+     0.955771,
+     0.980342
+    ]
+   },
+   "error_rate": {
+    "value": 0.030396,
+    "ci95": [
+     0.019658,
+     0.044229
+    ]
+   },
+   "log_loss": {
+    "value": 0.184375,
+    "ci95": [
+     0.154105,
+     0.216978
+    ]
+   },
+   "max_abs_log_odds": 13.918,
+   "median_abs_log_odds": 4.14
+  }
+ },
+ "comparisons": [
+  {
+   "comparison": "esm_cv_minus_comp21",
+   "auroc": {
+    "delta": 0.133595,
+    "ci95": [
+     0.091881,
+     0.183734
+    ],
+    "ci95_excludes_zero": true
+   },
+   "log_loss": {
+    "delta": -0.217326,
+    "ci95": [
+     -0.251859,
+     -0.183716
+    ],
+    "ci95_excludes_zero": true
+   }
+  },
+  {
+   "comparison": "esm_cv_minus_comp41",
+   "auroc": {
+    "delta": 0.019394,
+    "ci95": [
+     0.010095,
+     0.031426
+    ],
+    "ci95_excludes_zero": true
+   },
+   "log_loss": {
+    "delta": -0.030001,
+    "ci95": [
+     -0.057318,
+     -0.005206
+    ],
+    "ci95_excludes_zero": true
+   }
+  },
+  {
+   "comparison": "esm_C1_L32_minus_comp21",
+   "auroc": {
+    "delta": 0.124381,
+    "ci95": [
+     0.084585,
+     0.17307
+    ],
+    "ci95_excludes_zero": true
+   },
+   "log_loss": {
+    "delta": -0.139055,
+    "ci95": [
+     -0.205448,
+     -0.069478
+    ],
+    "ci95_excludes_zero": true
+   }
+  },
+  {
+   "comparison": "esm_C1_L32_minus_comp41",
+   "auroc": {
+    "delta": 0.01018,
+    "ci95": [
+     -0.000952,
+     0.021978
+    ],
+    "ci95_excludes_zero": false
+   },
+   "log_loss": {
+    "delta": 0.04827,
+    "ci95": [
+     -0.008336,
+     0.112458
+    ],
+    "ci95_excludes_zero": false
+   }
+  },
+  {
+   "comparison": "esm_cv_minus_esm_C1_L32",
+   "auroc": {
+    "delta": 0.009214,
+    "ci95": [
+     0.003713,
+     0.017212
+    ],
+    "ci95_excludes_zero": true
+   },
+   "log_loss": {
+    "delta": -0.078271,
+    "ci95": [
+     -0.138627,
+     -0.025094
+    ],
+    "ci95_excludes_zero": true
+   }
+  },
+  {
+   "comparison": "comp21_minus_comp41",
+   "auroc": {
+    "delta": -0.114201,
+    "ci95": [
+     -0.161637,
+     -0.076563
+    ],
+    "ci95_excludes_zero": true
+   },
+   "log_loss": {
+    "delta": 0.187325,
+    "ci95": [
+     0.14793,
+     0.227093
+    ],
+    "ci95_excludes_zero": true
+   }
+  },
+  {
+   "comparison": "esm_cv_L32_minus_comp21",
+   "auroc": {
+    "delta": 0.133661,
+    "ci95": [
+     0.091854,
+     0.183767
+    ],
+    "ci95_excludes_zero": true
+   },
+   "log_loss": {
+    "delta": -0.217873,
+    "ci95": [
+     -0.252135,
+     -0.184659
+    ],
+    "ci95_excludes_zero": true
+   }
+  },
+  {
+   "comparison": "esm_cv_L32_minus_esm_C1_L32",
+   "auroc": {
+    "delta": 0.00928,
+    "ci95": [
+     0.004173,
+     0.016682
+    ],
+    "ci95_excludes_zero": true
+   },
+   "log_loss": {
+    "delta": -0.078818,
+    "ci95": [
+     -0.139357,
+     -0.025481
+    ],
+    "ci95_excludes_zero": true
+   }
+  }
+ ],
+ "elapsed_s": 5.3
+}
