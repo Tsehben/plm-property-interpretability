@@ -1,0 +1,4 @@
+layer	selection	anchor_top	pairs	control_pairs	features	validation_proteins	validation_with_pfam	validation_ablatable	validation_ablatable_fraction	validation_families_covered	validation_features_per_protein_median	validation_features_per_protein_max	coverage_ceiling	used
+33	f1	1.0	186	0	155	691	651	121	0.17510853835021709	109	1.0	4	0.3429811866859624	False
+33	f1	10.0	324	0	253	691	651	136	0.19681620839363242	137	2.0	6	0.3429811866859624	True
+33	contrast		153020	1165	4094	691	651	210	0.30390738060781475	187	1149.0	3711	0.30390738060781475	True

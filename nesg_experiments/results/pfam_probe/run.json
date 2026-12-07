@@ -1,0 +1,57 @@
+{
+  "written": "2026-12-06T15:53:25",
+  "settings": {
+    "experiment": "pfam_probe",
+    "pfam": "raw",
+    "min_train_groups": 5,
+    "C_grid": [
+      0.0001,
+      0.001,
+      0.01,
+      0.1,
+      1.0,
+      10.0
+    ],
+    "families": [
+      "PF00004",
+      "PF00535",
+      "PF00890",
+      "PF01209",
+      "PF01266",
+      "PF01385",
+      "PF01494",
+      "PF01844",
+      "PF04055",
+      "PF04909",
+      "PF05175",
+      "PF07282",
+      "PF07728",
+      "PF08241",
+      "PF08242",
+      "PF12831",
+      "PF13450",
+      "PF13489",
+      "PF13641",
+      "PF13649",
+      "PF13847"
+    ]
+  },
+  "code_digest": "16585f61692f3af1541069cf2d97c839f40768b71b135b4b89448fd57b09ed99",
+  "hf_dataset": {
+    "repo": "PLM-Interp/nesg-esm2-layerwise",
+    "revision": "52f597b21344bbcc37d9b61b054b11ca78c1bfa2"
+  },
+  "sae": {
+    "repo": "liambai/InterProt-ESM2-SAEs",
+    "revision": "3ded2e51641df84d6b89f25430874e3a8eb42c24"
+  },
+  "packages": {
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.16.1",
+    "torch": "2.12.0",
+    "safetensors": "0.8.0",
+    "huggingface_hub": "1.16.1"
+  }
+}

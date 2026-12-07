@@ -1,0 +1,48 @@
+{
+  "written": "2026-12-03T13:56:02",
+  "settings": {
+    "experiment": "family_ablation",
+    "layers": [
+      33
+    ],
+    "normalisation": "reference",
+    "pfam": "raw",
+    "probe_c": 0.003,
+    "base": "reconstruction",
+    "match": "magnitude",
+    "n_draws": 100,
+    "dose_draws": 20,
+    "min_f1": 0.7,
+    "fdr": 0.05,
+    "n_perm": 100,
+    "max_per_family": null,
+    "seed": 1031,
+    "workers": 6,
+    "map_revision": "52f597b21344bbcc37d9b61b054b11ca78c1bfa2",
+    "anchor_tops": [
+      1,
+      10
+    ],
+    "coverage_floor": 0.5,
+    "selection_split": "train",
+    "readout_split": "validation"
+  },
+  "code_digest": "16585f61692f3af1541069cf2d97c839f40768b71b135b4b89448fd57b09ed99",
+  "hf_dataset": {
+    "repo": "PLM-Interp/nesg-esm2-layerwise",
+    "revision": "52f597b21344bbcc37d9b61b054b11ca78c1bfa2"
+  },
+  "sae": {
+    "repo": "liambai/InterProt-ESM2-SAEs",
+    "revision": "3ded2e51641df84d6b89f25430874e3a8eb42c24"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "torch": "2.15.0",
+    "safetensors": "0.8.0",
+    "huggingface_hub": "2.5.0"
+  }
+}

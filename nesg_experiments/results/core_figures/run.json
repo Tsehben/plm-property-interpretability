@@ -1,0 +1,26 @@
+{
+  "written": "2026-12-06T21:43:37",
+  "settings": {
+    "experiment": "core_figures",
+    "caliper_sd": 0.2,
+    "refit_seed": 1031
+  },
+  "code_digest": "6c829d1ce2f452da8a776bf4f8c425690deb55abc48d2e7caa2c40b8662dba96",
+  "hf_dataset": {
+    "repo": "PLM-Interp/nesg-esm2-layerwise",
+    "revision": "52f597b21344bbcc37d9b61b054b11ca78c1bfa2"
+  },
+  "sae": {
+    "repo": "liambai/InterProt-ESM2-SAEs",
+    "revision": "3ded2e51641df84d6b89f25430874e3a8eb42c24"
+  },
+  "packages": {
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.16.1",
+    "torch": "2.12.0",
+    "safetensors": "0.8.0",
+    "huggingface_hub": "1.16.1"
+  }
+}

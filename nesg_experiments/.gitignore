@@ -1,0 +1,6 @@
+# Large intermediates (per-protein SAE statistics). Rebuilt by the experiments.
+cache/
+__pycache__/
+.pytest_cache/
+# SLURM job logs
+*.log

@@ -13,6 +13,11 @@ NESG activations and probe bundles use the private HF dataset
 retrieve credentials from Colab Secrets and preserve the frozen test lock.
 The setup instructions below describe the earlier UESolDS/DeepLoc experiments.
 
+`nesg_primary/` is frozen (tag `nesg-legacy-frozen`): its notebooks still run,
+but nothing in it should be edited. New NESG experiments, including the SAE
+feature work, live in [`nesg_experiments/`](nesg_experiments/README.md), which
+also holds the [index of the frozen notebooks](nesg_experiments/docs/LEGACY_INDEX.md).
+
 MIT 6.3930 project: *Mechanistic Interpretability of Property Representations in
 Protein Language Models.* Frozen ESM-2-650M, InterProt SAEs, UESolDS
 (solubility) and the DeepLoc 2.0 Extracellular-vs-Cytoplasm contrast.
