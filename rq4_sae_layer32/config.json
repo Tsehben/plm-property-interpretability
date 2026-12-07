@@ -1,0 +1,89 @@
+{
+ "stage": "RQ4 Stage 1 - Layer-32 SAE pooled set ablations",
+ "written_utc": "2026-12-07T19:11:13+00:00",
+ "status": "development evaluation on P3/P4; P4 is not a fresh test set (spec 2.4)",
+ "guardrails": {
+  "P0": "never read; absent from the in_core manifest and asserted in rq4_lib.cohort()",
+  "SignalP_6": "never loaded; no file under signalp_analysis/ or signalp6_predictions/ is opened by any rq4_sae_layer32 module, and no SignalP column is read",
+  "writes": "only rq4_sae_layer32/ (plus the pre-approved SAE download into interprot_ref/raw/)",
+  "cached_tensors": "per-protein 4,096-d SAE summary vectors only; no per-residue activation or hidden-state tensor is written to disk",
+  "commits": "none"
+ },
+ "cohort": {
+  "source": "discovery_analysis/v1/inclusion_manifest.tsv",
+  "in_core": 10104,
+  "P1+P2": 5190,
+  "P3": 2548,
+  "P4": 2366,
+  "P4_clusters_id30": 1547
+ },
+ "probe": {
+  "arm_reproduced": "rq1_mean_pool_cv p4_summary.json arms.esm_cv_L32",
+  "layer": 32,
+  "dims": 1280,
+  "C": 0.0001,
+  "estimator": "sklearn LogisticRegression(penalty=l2, solver=lbfgs, max_iter=5000, random_state=42, class_weight=None)",
+  "scaler": "StandardScaler fit on P1+P2",
+  "feature": "mean over residue tokens h[1:1+L], L = min(len, 1022); <cls>/<eos>/padding excluded; layer_sweep/v1/emb_store/layer_32.float16 cols [0:1280] -> float64",
+  "fit_n": 5190,
+  "n_iter": 14,
+  "converged": true,
+  "P4_auroc_refit": 0.989063803,
+  "P4_auroc_saved": 0.989064,
+  "P4_auroc_abs_delta": 1.9657640171200086e-07,
+  "P4_auroc_tolerance": 1e-06,
+  "P3_auroc_refit": 0.990974528,
+  "scoring": "log_odds = ((x - scaler_mean) / scaler_scale) @ coef + intercept",
+  "label_coding": {
+   "1": "Extracellular",
+   "0": "Cytoplasm"
+  }
+ },
+ "sae": {
+  "repo": "liambai/InterProt-ESM2-SAEs",
+  "revision": "3ded2e51641df84d6b89f25430874e3a8eb42c24",
+  "file": "interprot_ref/raw/esm2_plm1280_l32_sae4096.safetensors",
+  "bytes": 41997696,
+  "sha256": "4b790bf083fb0d685aa99e1710b2312fd70f41e6b40edb00c1b67d3340d7a11d",
+  "config": "SparseAutoencoder(d_model=1280, d_hidden=4096, k=128)",
+  "implementation": "interprot_ref/raw/sae_model.py (authors reference, Apache-2.0)"
+ },
+ "esm2": {
+  "checkpoint": "facebook/esm2_t33_650M_UR50D",
+  "revision": "08e4846e537177426273712802403f7ba8261b6c",
+  "device": "mps",
+  "compute_dtype": "float16 (ESM-2) / float32 (SAE and pooling)",
+  "hook": "hidden_states[32] = output of encoder.layer[31]",
+  "max_residues": 1022,
+  "batching": "single sequence, no padding"
+ },
+ "discovery": {
+  "split": "P1+P2 only; selections frozen in selected_features.json before P3/P4 scoring",
+  "live_filter": "active (max_act > 0) in >= 10 P1+P2 proteins that carry >= 1 Pfam annotation (NESG live-feature convention)",
+  "top_N": [
+   25,
+   50,
+   100,
+   200
+  ],
+  "primary_N": 200,
+  "ranking": "by |score|, score = criterion statistic - 0.5; ties -> lower feature id"
+ },
+ "ablation": {
+  "raw": "x_edit = x_raw - s_mean_std[S] @ w_dec[S]  (error-preserving; primary)",
+  "recon": "x_edit = s_mean_std[~S] @ w_dec[~S] + b_pre * mean_std + mean_mu  (SAE reconstruction without the error term; NESG parity)",
+  "controls": "200 random live-feature sets of size N, seed 1031; magnitude-matched (decile strata of mean |s_mean| over P1+P2) and unstratified (direct NESG parity)",
+  "bootstrap": "paired whole-cluster, 30% identity, B=10000, seed 42; draws identical to rq1_mean_pool / rq1_mean_pool_cv / rq3_family_parity",
+  "within_family": "pfam_any scheme from rq3_family_parity (P4: 40 mixed families, 448 unique EX-CY pairs)"
+ },
+ "input_sha256": {
+  "manifest": "783931349700b3082cac37edc5a2729e9b439cdb98bb7824a8c30e206ab2adb1",
+  "clusters": "79b4d7205ea3c3dd6c5a896ab0904242b4ca31b2cd49718340f16a5bc39189ac",
+  "sequences": "14ac8cf53befa02955d42a26cf04757e0ccc3248e6bf7486c8e2ec1cba562e54",
+  "pfam_long": "6d1db15f95c2c0b9e48cfc3f7b2424a87d4a9edeb5f8aaab30afbf66f1d4951b",
+  "emb_store_l32": "c30918b7996b40a22112438e3fa36710eeb584019368260c165ea0dbfa8bcd86",
+  "rq1cv_summary": "87aa212444ddab45085dd8fa39377094723288706bbcf398380fe323b35cf282",
+  "rq3_config": "268c81234d9169684b1d89fbba7212f4679429234fafc3520e81a8864207cfc0"
+ },
+ "cache_bytes_planned": 631136256
+}

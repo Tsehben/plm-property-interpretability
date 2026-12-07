@@ -1,0 +1,45 @@
+existing cache audit: NOT reusable: it lacks max_act and s_mean, so two of the three criteria and the live filter cannot be computed from it; and it is the output of a SignalP-reading script. Fresh SignalP-free P1+P2 summaries are extracted instead. No value from this cache is read.
+
+P1+P2 = 5190 (1336 EX / 3854 CY); cache plan 170 MB
+<site-packages>/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+device=mps sae_k=128 sha=8e4f918fef47
+extracting layer-24 P1+P2 summaries: resuming at 0, target 5190
+    250/5190      44s   5.7 prot/s  eta  14.4 min
+    500/5190      82s   6.1 prot/s  eta  12.8 min
+    750/5190     126s   6.0 prot/s  eta  12.4 min
+   1000/5190     170s   5.9 prot/s  eta  11.9 min
+   1250/5190     221s   5.7 prot/s  eta  11.6 min
+   1500/5190     267s   5.6 prot/s  eta  11.0 min
+   1750/5190     313s   5.6 prot/s  eta  10.2 min
+   2000/5190     351s   5.7 prot/s  eta   9.3 min
+   2250/5190     397s   5.7 prot/s  eta   8.6 min
+   2500/5190     430s   5.8 prot/s  eta   7.7 min
+   2750/5190     466s   5.9 prot/s  eta   6.9 min
+   3000/5190     509s   5.9 prot/s  eta   6.2 min
+   3250/5190     556s   5.8 prot/s  eta   5.5 min
+   3500/5190     605s   5.8 prot/s  eta   4.9 min
+   3750/5190     652s   5.7 prot/s  eta   4.2 min
+   4000/5190     719s   5.6 prot/s  eta   3.6 min
+   4250/5190     786s   5.4 prot/s  eta   2.9 min
+   4500/5190     831s   5.4 prot/s  eta   2.1 min
+   4750/5190     879s   5.4 prot/s  eta   1.4 min
+   5000/5190     920s   5.4 prot/s  eta   0.6 min
+   5190/5190     951s   5.5 prot/s  eta   0.0 min
+
+annotated P1+P2 proteins: 4853; live features: 4094 / 4096 (active in >= 10 annotated proteins)
+  nterm_ex_cy / body_ex_cy done (958s)
+  family_auroc done over 152 families (959s)
+
+controls: 3 sets of 200, decile profile [0, 0, 1, 12, 15, 15, 25, 28, 47, 57], borrowed none
+  matched_ctrl_1: 200 features, overlap with body/nterm = 0, mean |s_mean| = 0.12346 (body 0.11741, nterm 0.35280)
+  matched_ctrl_2: 200 features, overlap with body/nterm = 0, mean |s_mean| = 0.13571 (body 0.11741, nterm 0.35280)
+  matched_ctrl_3: 200 features, overlap with body/nterm = 0, mean |s_mean| = 0.13006 (body 0.11741, nterm 0.35280)
+
+--- top-200 Jaccard overlap ---
+                    body_ex_cy    nterm_ex_cy   family_auroc
+body_ex_cy              1.0000         0.0667         0.0256
+nterm_ex_cy             0.0667         1.0000         0.0127
+family_auroc            0.0256         0.0127         1.0000
+
+wrote rq4_sae_layer24/selected_features_l24.json, rq4_sae_layer24/l24_discovery_screen_p1p2.tsv and rq4_sae_layer24/config.json (960s)

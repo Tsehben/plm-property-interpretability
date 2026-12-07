@@ -1,0 +1,441 @@
+{
+ "label": "RQ4 Stage 2: Layer-24 mid-network SAE ablations, read out by the frozen Layer-32 mean-pool probe. Development evaluation on P4; P4 is not a fresh test set. P0 never read; SignalP 6.0 never loaded.",
+ "written_utc": "2026-12-07T21:44:03+00:00",
+ "edit_layer": 24,
+ "readout_layer": 32,
+ "probe": {
+  "frozen": "rq4_sae_layer32/probe_L32.npz",
+  "sha256": "f21dad66dc4f1045fe4f73687732a1aeb44c0ff55c102aafd9035a019f5f0e88"
+ },
+ "split": {
+  "name": "P4",
+  "n": 2366,
+  "n_ex": 571,
+  "clusters_id30": 1547,
+  "mixed_families": 40,
+  "within_family_pairs": 448
+ },
+ "clean_auroc_runner": 0.9890638034235983,
+ "clean_auroc_stage1_stored_embeddings": 0.989064,
+ "clean_note": "the runner recomputes every embedding in a single-sequence float16 pass, so its clean AUROC differs from the stored-embedding reference by float16 compute noise only; all deltas are taken against this runner clean arm",
+ "control_mean": {
+  "arms": [
+   "matched_ctrl_1",
+   "matched_ctrl_2",
+   "matched_ctrl_3"
+  ],
+  "auroc": 0.9886104457637565,
+  "within_family_auroc": 0.8630952380952381
+ },
+ "bootstrap": {
+  "type": "paired whole-cluster, 30% identity",
+  "B": 10000,
+  "seed": 42,
+  "draws": "identical to rq1_mean_pool_cv / rq3_family_parity / rq4_sae_layer32"
+ },
+ "within_family_scheme": "pfam_any from rq3_family_parity (share >= 1 Pfam ID; unique EX-CY pairs, pair-weighted AUROC, ties 1/2)",
+ "jaccard_top200": {
+  "body_ex_cy": {
+   "body_ex_cy": 1.0,
+   "nterm_ex_cy": 0.0667,
+   "family_auroc": 0.0256
+  },
+  "nterm_ex_cy": {
+   "body_ex_cy": 0.0667,
+   "nterm_ex_cy": 1.0,
+   "family_auroc": 0.0127
+  },
+  "family_auroc": {
+   "body_ex_cy": 0.0256,
+   "nterm_ex_cy": 0.0127,
+   "family_auroc": 1.0
+  }
+ },
+ "controls_rule": "decile strata of the P1+P2 mean |s_mean| over live features; each control reproduces the per-decile counts of the AVERAGE of the body_ex_cy and nterm_ex_cy profiles (largest-remainder rounding to 200), drawn from live features excluding body_ex_cy U nterm_ex_cy",
+ "definitions": {
+  "l24_pooled_edit_l2": "|| mean_p edit[p] ||_2, the edit as it appears in a layer-24 mean pool",
+  "l24_edit_rms_per_residue": "sqrt(mean_p ||edit[p]||^2), the per-residue edit magnitude",
+  "l32_pooled_shift_l2": "|| pooled32(arm) - pooled32(clean) ||_2",
+  "amplification": "l32_pooled_shift_l2 / l24_pooled_edit_l2 per protein; > 1 means layers 25..32 amplify the edit, < 1 means they attenuate it"
+ },
+ "arms": [
+  {
+   "arm": "clean",
+   "n_features": 0,
+   "positions": "1..L",
+   "auroc": 0.9890638034235983,
+   "d_auroc_vs_clean": 0.0,
+   "ci_d_auroc_vs_clean": [
+    0.0,
+    0.0
+   ],
+   "d_auroc_vs_ctrl_mean": 0.0004533576598418909,
+   "ci_d_auroc_vs_ctrl_mean": [
+    -0.000165,
+    0.001345
+   ],
+   "within_family_auroc": 0.8660714285714286,
+   "d_within_vs_clean": 0.0,
+   "ci_d_within_vs_clean": [
+    0.0,
+    0.0
+   ],
+   "d_within_vs_ctrl_mean": 0.0029761904761904656,
+   "ci_d_within_vs_ctrl_mean": [
+    -0.023736,
+    0.026461
+   ],
+   "med_d_log_odds_EX": 0.0,
+   "med_d_log_odds_CY": 0.0,
+   "mean_d_log_odds_EX": 0.0,
+   "mean_d_log_odds_CY": 0.0,
+   "n_label_flips": 0,
+   "mean_l24_pooled_edit_l2": 0.0,
+   "median_l24_pooled_edit_l2": 0.0,
+   "mean_l24_edit_rms_per_residue": 0.0,
+   "median_l24_edit_rms_per_residue": 0.0,
+   "mean_l32_pooled_shift_l2": 0.0,
+   "median_l32_pooled_shift_l2": 0.0,
+   "median_amplification_l32_over_l24": 0.0,
+   "mean_amplification_l32_over_l24": 0.0,
+   "median_d_log_odds_per_unit_l32_shift": 0.0
+  },
+  {
+   "arm": "body_ex_cy_all",
+   "n_features": 200,
+   "positions": "1..L",
+   "auroc": 0.984162076989497,
+   "d_auroc_vs_clean": -0.004901726434101361,
+   "ci_d_auroc_vs_clean": [
+    -0.008517,
+    -0.002211
+   ],
+   "d_auroc_vs_ctrl_mean": -0.00444836877425947,
+   "ci_d_auroc_vs_ctrl_mean": [
+    -0.008147,
+    -0.001607
+   ],
+   "within_family_auroc": 0.8883928571428571,
+   "d_within_vs_clean": 0.022321428571428492,
+   "ci_d_within_vs_clean": [
+    -0.044716,
+    0.101299
+   ],
+   "d_within_vs_ctrl_mean": 0.025297619047618958,
+   "ci_d_within_vs_ctrl_mean": [
+    -0.050211,
+    0.103687
+   ],
+   "med_d_log_odds_EX": -1.8241991408887772,
+   "med_d_log_odds_CY": 0.30283958778306097,
+   "mean_d_log_odds_EX": -1.755071316738891,
+   "mean_d_log_odds_CY": 0.26565971912394376,
+   "n_label_flips": 369,
+   "mean_l24_pooled_edit_l2": 33.06936999044475,
+   "median_l24_pooled_edit_l2": 28.32034206390381,
+   "mean_l24_edit_rms_per_residue": 55.95523174032758,
+   "median_l24_edit_rms_per_residue": 52.6187801361084,
+   "mean_l32_pooled_shift_l2": 32.74035170778034,
+   "median_l32_pooled_shift_l2": 28.10962732284883,
+   "median_amplification_l32_over_l24": 0.9747857466222596,
+   "mean_amplification_l32_over_l24": 1.0082622110359696,
+   "median_d_log_odds_per_unit_l32_shift": 0.015034593540420627
+  },
+  {
+   "arm": "nterm_ex_cy_all",
+   "n_features": 200,
+   "positions": "1..L",
+   "auroc": 0.8890301430808482,
+   "d_auroc_vs_clean": -0.10003366034275019,
+   "ci_d_auroc_vs_clean": [
+    -0.121505,
+    -0.078871
+   ],
+   "d_auroc_vs_ctrl_mean": -0.0995803026829083,
+   "ci_d_auroc_vs_ctrl_mean": [
+    -0.121185,
+    -0.078361
+   ],
+   "within_family_auroc": 0.6696428571428571,
+   "d_within_vs_clean": -0.1964285714285715,
+   "ci_d_within_vs_clean": [
+    -0.442519,
+    0.034405
+   ],
+   "d_within_vs_ctrl_mean": -0.19345238095238104,
+   "ci_d_within_vs_ctrl_mean": [
+    -0.440388,
+    0.026383
+   ],
+   "med_d_log_odds_EX": -3.04942505870207,
+   "med_d_log_odds_CY": -0.2263769150191126,
+   "mean_d_log_odds_EX": -3.2985562567043756,
+   "mean_d_log_odds_CY": -0.30431752883590457,
+   "n_label_flips": 528,
+   "mean_l24_pooled_edit_l2": 204.19909487391365,
+   "median_l24_pooled_edit_l2": 202.20897674560547,
+   "mean_l24_edit_rms_per_residue": 210.57742881613672,
+   "median_l24_edit_rms_per_residue": 207.5941390991211,
+   "mean_l32_pooled_shift_l2": 260.03042295021055,
+   "median_l32_pooled_shift_l2": 240.66215217826664,
+   "median_amplification_l32_over_l24": 1.1917050296547758,
+   "mean_amplification_l32_over_l24": 1.2707318929896978,
+   "median_d_log_odds_per_unit_l32_shift": 0.0019956407248496798
+  },
+  {
+   "arm": "nterm_ex_cy_pos1_30",
+   "n_features": 200,
+   "positions": "1..30",
+   "auroc": 0.984372820004976,
+   "d_auroc_vs_clean": -0.004690983418622396,
+   "ci_d_auroc_vs_clean": [
+    -0.008106,
+    -0.001997
+   ],
+   "d_auroc_vs_ctrl_mean": -0.0042376257587805055,
+   "ci_d_auroc_vs_ctrl_mean": [
+    -0.007607,
+    -0.001447
+   ],
+   "within_family_auroc": 0.875,
+   "d_within_vs_clean": 0.008928571428571397,
+   "ci_d_within_vs_clean": [
+    -0.050435,
+    0.07483
+   ],
+   "d_within_vs_ctrl_mean": 0.011904761904761862,
+   "ci_d_within_vs_ctrl_mean": [
+    -0.031158,
+    0.069591
+   ],
+   "med_d_log_odds_EX": -0.7141025958851566,
+   "med_d_log_odds_CY": -0.011513009584770195,
+   "mean_d_log_odds_EX": -1.0639511695539554,
+   "mean_d_log_odds_CY": -0.03443909010111236,
+   "n_label_flips": 120,
+   "mean_l24_pooled_edit_l2": 22.86634804108137,
+   "median_l24_pooled_edit_l2": 14.972498416900635,
+   "mean_l24_edit_rms_per_residue": 66.62581861533054,
+   "median_l24_edit_rms_per_residue": 56.84557914733887,
+   "mean_l32_pooled_shift_l2": 32.58478757650603,
+   "median_l32_pooled_shift_l2": 20.565143110833183,
+   "median_amplification_l32_over_l24": 1.4096756076645225,
+   "mean_amplification_l32_over_l24": 1.4474248759458306,
+   "median_d_log_odds_per_unit_l32_shift": 0.003063899870404823
+  },
+  {
+   "arm": "family_auroc_all",
+   "n_features": 200,
+   "positions": "1..L",
+   "auroc": 0.9889652615506198,
+   "d_auroc_vs_clean": -9.854187297853034e-05,
+   "ci_d_auroc_vs_clean": [
+    -0.000417,
+    0.000235
+   ],
+   "d_auroc_vs_ctrl_mean": 0.00035481578686336057,
+   "ci_d_auroc_vs_ctrl_mean": [
+    -0.000352,
+    0.001336
+   ],
+   "within_family_auroc": 0.8705357142857143,
+   "d_within_vs_clean": 0.004464285714285698,
+   "ci_d_within_vs_clean": [
+    -0.007723,
+    0.039158
+   ],
+   "d_within_vs_ctrl_mean": 0.007440476190476164,
+   "ci_d_within_vs_ctrl_mean": [
+    -0.005834,
+    0.031979
+   ],
+   "med_d_log_odds_EX": -0.10641824310182324,
+   "med_d_log_odds_CY": 0.01657718481680126,
+   "mean_d_log_odds_EX": -0.13085432770399694,
+   "mean_d_log_odds_CY": 0.021194138356391567,
+   "n_label_flips": 11,
+   "mean_l24_pooled_edit_l2": 15.137964117859545,
+   "median_l24_pooled_edit_l2": 11.321945667266846,
+   "mean_l24_edit_rms_per_residue": 32.56119795240594,
+   "median_l24_edit_rms_per_residue": 27.952418327331543,
+   "mean_l32_pooled_shift_l2": 12.34008129178718,
+   "median_l32_pooled_shift_l2": 10.03589082950798,
+   "median_amplification_l32_over_l24": 0.8441689876469467,
+   "mean_amplification_l32_over_l24": 0.9055482898136497,
+   "median_d_log_odds_per_unit_l32_shift": 0.00388964866191551
+  },
+  {
+   "arm": "matched_ctrl_1",
+   "n_features": 200,
+   "positions": "1..L",
+   "auroc": 0.9888667196776412,
+   "d_auroc_vs_clean": -0.0001970837459571717,
+   "ci_d_auroc_vs_clean": [
+    -0.000671,
+    0.000254
+   ],
+   "d_auroc_vs_ctrl_mean": 0.0002562739138847192,
+   "ci_d_auroc_vs_ctrl_mean": [
+    -0.000542,
+    0.00132
+   ],
+   "within_family_auroc": 0.8638392857142857,
+   "d_within_vs_clean": -0.0022321428571429047,
+   "ci_d_within_vs_clean": [
+    -0.024,
+    0.031915
+   ],
+   "d_within_vs_ctrl_mean": 0.0007440476190475609,
+   "ci_d_within_vs_ctrl_mean": [
+    -0.013375,
+    0.015542
+   ],
+   "med_d_log_odds_EX": -0.12211392665254683,
+   "med_d_log_odds_CY": 0.14074255645148703,
+   "mean_d_log_odds_EX": -0.13547805425628645,
+   "mean_d_log_odds_CY": 0.13537085345273595,
+   "n_label_flips": 8,
+   "mean_l24_pooled_edit_l2": 22.944982148990324,
+   "median_l24_pooled_edit_l2": 21.555084228515625,
+   "mean_l24_edit_rms_per_residue": 48.03473660347327,
+   "median_l24_edit_rms_per_residue": 47.01409721374512,
+   "mean_l32_pooled_shift_l2": 43.65875536031773,
+   "median_l32_pooled_shift_l2": 39.551465347433634,
+   "median_amplification_l32_over_l24": 1.7733568922999363,
+   "mean_amplification_l32_over_l24": 2.0115764711733393,
+   "median_d_log_odds_per_unit_l32_shift": 0.003579020580684965
+  },
+  {
+   "arm": "matched_ctrl_2",
+   "n_features": 200,
+   "positions": "1..L",
+   "auroc": 0.9886813438769886,
+   "d_auroc_vs_clean": -0.0003824595466097591,
+   "ci_d_auroc_vs_clean": [
+    -0.001163,
+    0.000248
+   ],
+   "d_auroc_vs_ctrl_mean": 7.08981132321318e-05,
+   "ci_d_auroc_vs_ctrl_mean": [
+    -0.000284,
+    0.000448
+   ],
+   "within_family_auroc": 0.8705357142857143,
+   "d_within_vs_clean": 0.004464285714285698,
+   "ci_d_within_vs_clean": [
+    0.0,
+    0.040985
+   ],
+   "d_within_vs_ctrl_mean": 0.007440476190476164,
+   "ci_d_within_vs_ctrl_mean": [
+    -0.008851,
+    0.036097
+   ],
+   "med_d_log_odds_EX": -0.05604891861888728,
+   "med_d_log_odds_CY": 0.1366309484618662,
+   "mean_d_log_odds_EX": -0.05463159925941311,
+   "mean_d_log_odds_CY": 0.15139121816714993,
+   "n_label_flips": 8,
+   "mean_l24_pooled_edit_l2": 25.851584909734136,
+   "median_l24_pooled_edit_l2": 23.647387504577637,
+   "mean_l24_edit_rms_per_residue": 51.38444142732596,
+   "median_l24_edit_rms_per_residue": 49.76373863220215,
+   "mean_l32_pooled_shift_l2": 38.52995300012938,
+   "median_l32_pooled_shift_l2": 34.33387973501051,
+   "median_amplification_l32_over_l24": 1.4341475371341121,
+   "mean_amplification_l32_over_l24": 1.5302125339359325,
+   "median_d_log_odds_per_unit_l32_shift": 0.0038508199934654246
+  },
+  {
+   "arm": "matched_ctrl_3",
+   "n_features": 200,
+   "positions": "1..L",
+   "auroc": 0.9882832737366395,
+   "d_auroc_vs_clean": -0.0007805296869588529,
+   "ci_d_auroc_vs_clean": [
+    -0.002926,
+    0.000622
+   ],
+   "d_auroc_vs_ctrl_mean": -0.00032717202711696203,
+   "ci_d_auroc_vs_ctrl_mean": [
+    -0.001614,
+    0.000538
+   ],
+   "within_family_auroc": 0.8549107142857143,
+   "d_within_vs_clean": -0.011160714285714302,
+   "ci_d_within_vs_clean": [
+    -0.068792,
+    0.019713
+   ],
+   "d_within_vs_ctrl_mean": -0.008184523809523836,
+   "ci_d_within_vs_ctrl_mean": [
+    -0.045308,
+    0.006712
+   ],
+   "med_d_log_odds_EX": 0.05457270434726835,
+   "med_d_log_odds_CY": 0.3783656087027434,
+   "mean_d_log_odds_EX": 0.0727925346680614,
+   "mean_d_log_odds_CY": 0.39318265244657236,
+   "n_label_flips": 17,
+   "mean_l24_pooled_edit_l2": 25.838078852739763,
+   "median_l24_pooled_edit_l2": 23.09531021118164,
+   "mean_l24_edit_rms_per_residue": 50.86040259657124,
+   "median_l24_edit_rms_per_residue": 48.93845176696777,
+   "mean_l32_pooled_shift_l2": 40.91816057668088,
+   "median_l32_pooled_shift_l2": 37.539598195148585,
+   "median_amplification_l32_over_l24": 1.5602341880483253,
+   "mean_amplification_l32_over_l24": 1.710498722559231,
+   "median_d_log_odds_per_unit_l32_shift": 0.008534327059779946
+  }
+ ],
+ "contrasts": [
+  {
+   "contrast": "positional localisation of the N-terminal set",
+   "arm_a": "nterm_ex_cy_pos1_30",
+   "arm_b": "nterm_ex_cy_all",
+   "d_auroc": 0.09534267692412779,
+   "ci": [
+    0.074758,
+    0.11631
+   ],
+   "d_within": 0.2053571428571429,
+   "ci_within": [
+    0.0,
+    0.444105
+   ],
+   "note": "same 200 features; difference isolates the contribution of residues 31..L"
+  },
+  {
+   "contrast": "body vs N-terminal set",
+   "arm_a": "body_ex_cy_all",
+   "arm_b": "nterm_ex_cy_all",
+   "d_auroc": 0.09513193390864882,
+   "ci": [
+    0.073967,
+    0.116041
+   ],
+   "d_within": 0.21875,
+   "ci_within": [
+    0.018017,
+    0.454695
+   ],
+   "note": "different feature sets, both ablated at every residue"
+  },
+  {
+   "contrast": "ancestry proxy vs a matched control",
+   "arm_a": "family_auroc_all",
+   "arm_b": "matched_ctrl_1",
+   "d_auroc": 9.854187297864136e-05,
+   "ci": [
+    -0.000402,
+    0.000613
+   ],
+   "d_within": 0.006696428571428603,
+   "ci_within": [
+    -0.005435,
+    0.026889
+   ],
+   "note": "tests whether sharp Pfam-family detectors carry more probe weight than magnitude-matched random features"
+  }
+ ]
+}

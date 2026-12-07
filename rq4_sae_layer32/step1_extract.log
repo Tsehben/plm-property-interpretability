@@ -1,0 +1,56 @@
+device=mps sae_k=128 sha=4b790bf083fb
+verification gate (10 P1+P2 proteins)...
+  P86040 L=  80 |x-store|=1.016e-01 @|x|=132.2 relL2=3.96e-04 |dz|=4.42e-04 recon=7.63e-06 contrib=2.38e-07 k/pos=128.0
+  O18734 L= 147 |x-store|=1.327e-01 @|x|=395.2 relL2=5.83e-04 |dz|=1.20e-03 recon=7.63e-06 contrib=3.58e-07 k/pos=128.0
+  Q05015 L= 223 |x-store|=1.736e-02 @|x|=2.5 relL2=4.25e-04 |dz|=3.76e-04 recon=6.10e-05 contrib=3.58e-07 k/pos=128.0
+  P26452 L= 295 |x-store|=9.152e-02 @|x|=403.2 relL2=4.14e-04 |dz|=2.38e-04 recon=1.53e-05 contrib=2.38e-07 k/pos=128.0
+  P91853 L= 368 |x-store|=2.921e-02 @|x|=422.5 relL2=2.97e-04 |dz|=5.01e-06 recon=3.81e-06 contrib=3.58e-07 k/pos=128.0
+  O94730 L= 449 |x-store|=9.912e-02 @|x|=416.8 relL2=3.86e-04 |dz|=6.56e-04 recon=3.05e-05 contrib=3.58e-07 k/pos=128.0
+  Q9Z2D0 L= 545 |x-store|=2.428e-02 @|x|=37.3 relL2=3.54e-04 |dz|=5.52e-04 recon=3.05e-05 contrib=2.38e-07 k/pos=128.0
+  Q86T24 L= 672 |x-store|=4.457e-02 @|x|=174.4 relL2=2.42e-04 |dz|=1.44e-04 recon=3.05e-05 contrib=2.38e-07 k/pos=128.0
+  Q23TC2 L= 875 |x-store|=6.525e-02 @|x|=151.6 relL2=2.85e-04 |dz|=1.09e-04 recon=6.10e-05 contrib=2.38e-07 k/pos=128.0
+  Q06278 L=1022 |x-store|=5.859e-02 @|x|=354.5 relL2=2.79e-04 |dz|=1.04e-04 recon=3.05e-05 contrib=2.38e-07 k/pos=128.0
+gate OK -> rq4_sae_layer32/extraction_gate.json
+sweep: 10104 proteins, resuming at 0 (631 MB cache)
+    250/10104      67s    3.7 prot/s  eta  44.1 min
+    500/10104     139s    3.6 prot/s  eta  44.4 min
+    750/10104     195s    3.8 prot/s  eta  40.6 min
+   1000/10104     266s    3.8 prot/s  eta  40.4 min
+   1250/10104     348s    3.6 prot/s  eta  41.1 min
+   1500/10104     429s    3.5 prot/s  eta  41.0 min
+   1750/10104     508s    3.4 prot/s  eta  40.4 min
+   2000/10104     578s    3.5 prot/s  eta  39.1 min
+   2250/10104     662s    3.4 prot/s  eta  38.5 min
+   2500/10104     743s    3.4 prot/s  eta  37.7 min
+   2750/10104     815s    3.4 prot/s  eta  36.3 min
+   3000/10104     881s    3.4 prot/s  eta  34.8 min
+   3250/10104     951s    3.4 prot/s  eta  33.4 min
+   3500/10104    1015s    3.4 prot/s  eta  31.9 min
+   3750/10104    1069s    3.5 prot/s  eta  30.2 min
+   4000/10104    1125s    3.6 prot/s  eta  28.6 min
+   4250/10104    1184s    3.6 prot/s  eta  27.2 min
+   4500/10104    1239s    3.6 prot/s  eta  25.7 min
+   4750/10104    1288s    3.7 prot/s  eta  24.2 min
+   5000/10104    1335s    3.7 prot/s  eta  22.7 min
+   5250/10104    1370s    3.8 prot/s  eta  21.1 min
+   5500/10104    1425s    3.9 prot/s  eta  19.9 min
+   5750/10104    1481s    3.9 prot/s  eta  18.7 min
+   6000/10104    1542s    3.9 prot/s  eta  17.6 min
+   6250/10104    1602s    3.9 prot/s  eta  16.5 min
+   6500/10104    1668s    3.9 prot/s  eta  15.4 min
+   6750/10104    1729s    3.9 prot/s  eta  14.3 min
+   7000/10104    1795s    3.9 prot/s  eta  13.3 min
+   7250/10104    1844s    3.9 prot/s  eta  12.1 min
+   7500/10104    1899s    3.9 prot/s  eta  11.0 min
+   7750/10104    1960s    4.0 prot/s  eta   9.9 min
+   8000/10104    2020s    4.0 prot/s  eta   8.9 min
+   8250/10104    2079s    4.0 prot/s  eta   7.8 min
+   8500/10104    2141s    4.0 prot/s  eta   6.7 min
+   8750/10104    2208s    4.0 prot/s  eta   5.7 min
+   9000/10104    2274s    4.0 prot/s  eta   4.6 min
+   9250/10104    2338s    4.0 prot/s  eta   3.6 min
+   9500/10104    2400s    4.0 prot/s  eta   2.5 min
+   9750/10104    2463s    4.0 prot/s  eta   1.5 min
+  10000/10104    2522s    4.0 prot/s  eta   0.4 min
+  10104/10104    2552s    4.0 prot/s  eta   0.0 min
+sweep complete in 42.5 min; cache 631 MB

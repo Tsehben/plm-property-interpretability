@@ -1,0 +1,117 @@
+{
+ "stage": "RQ4 Stage 2 - Layer-24 mid-network SAE ablations read out by the frozen Layer-32 probe",
+ "written_utc": "2026-12-07T21:13:25+00:00",
+ "status": "development evaluation on P4; P4 is not a fresh test set",
+ "guardrails": {
+  "P0": "never read; absent from the in_core manifest and asserted in rq4_lib.cohort()",
+  "SignalP_6": "never loaded; no module in rq4_sae_layer24/ opens any path under signalp_analysis/ or signalp6_predictions/, and the pre-existing sae_ablation_layer24_fullseq/discovery_cache (written by a SignalP-reading script) is audited for key names only, never read for values",
+  "writes": "only rq4_sae_layer24/",
+  "rq4_sae_layer32": "imported read-only with sys.dont_write_bytecode set before the import, so no __pycache__ or other file is created there",
+  "cached_tensors": "per-protein 4,096-d summaries and scalars only; no per-residue activation or hidden-state tensor is written to disk",
+  "commits": "none"
+ },
+ "cohort": {
+  "source": "discovery_analysis/v1/inclusion_manifest.tsv",
+  "in_core": 10104,
+  "P1+P2": 5190,
+  "P4": 2366,
+  "P4_clusters_id30": 1547
+ },
+ "sae": {
+  "repo": "liambai/InterProt-ESM2-SAEs",
+  "revision": "3ded2e51641df84d6b89f25430874e3a8eb42c24",
+  "file": "interprot_ref/raw/esm2_plm1280_l24_sae4096.safetensors",
+  "bytes": 41997696,
+  "sha256": "8e4f918fef47adf17087466dfce0eedc716c4fc470c08d2ebb1359c010a8704e",
+  "config": "SparseAutoencoder(d_model=1280, d_hidden=4096, k=128)"
+ },
+ "probe": {
+  "frozen": true,
+  "source": "rq4_sae_layer32/probe_L32.npz",
+  "sha256": "f21dad66dc4f1045fe4f73687732a1aeb44c0ff55c102aafd9035a019f5f0e88",
+  "layer": 32,
+  "C": 0.0001,
+  "note": "not refit; the Stage 1 Layer-32 mean-pool probe is reused verbatim"
+ },
+ "esm2": {
+  "checkpoint": "facebook/esm2_t33_650M_UR50D",
+  "revision": "08e4846e537177426273712802403f7ba8261b6c",
+  "device": "mps",
+  "compute_dtype": "float16 (ESM-2) / float32 (SAE, pooling and probe)",
+  "edit_site": "hidden_states[24] = output of encoder.layer[23]",
+  "readout": "hidden_states[32] = output of encoder.layer[31], mean-pooled over residues 1..L",
+  "max_residues": 1022,
+  "batching": "one sequence at a time, no padding; arms of the same protein are batched together so every arm shares an identical compute path"
+ },
+ "discovery": {
+  "split": "P1+P2 only; frozen in selected_features_l24.json before step 2",
+  "criteria": [
+   "body_ex_cy",
+   "nterm_ex_cy",
+   "family_auroc"
+  ],
+  "primary_N": 200,
+  "live_features": 4094,
+  "controls": "decile strata of the P1+P2 mean |s_mean| over live features; each control reproduces the per-decile counts of the AVERAGE of the body_ex_cy and nterm_ex_cy profiles (largest-remainder rounding to 200), drawn from live features excluding body_ex_cy U nterm_ex_cy"
+ },
+ "input_sha256": {
+  "manifest": "783931349700b3082cac37edc5a2729e9b439cdb98bb7824a8c30e206ab2adb1",
+  "clusters": "79b4d7205ea3c3dd6c5a896ab0904242b4ca31b2cd49718340f16a5bc39189ac",
+  "sequences": "14ac8cf53befa02955d42a26cf04757e0ccc3248e6bf7486c8e2ec1cba562e54",
+  "pfam_long": "6d1db15f95c2c0b9e48cfc3f7b2424a87d4a9edeb5f8aaab30afbf66f1d4951b",
+  "rq1cv_summary": "87aa212444ddab45085dd8fa39377094723288706bbcf398380fe323b35cf282",
+  "rq3_config": "268c81234d9169684b1d89fbba7212f4679429234fafc3520e81a8864207cfc0",
+  "sae_l24": "8e4f918fef47adf17087466dfce0eedc716c4fc470c08d2ebb1359c010a8704e"
+ },
+ "ablation": {
+  "written_utc": "2026-12-07T21:42:45+00:00",
+  "edit": "h24_edit[p] = h24[p] - (a[p, S] @ w_dec[S]) * std[p]  (error-preserving: the SAE reconstruction error, b_pre and mu all survive); top-k is NOT recomputed",
+  "arms": {
+   "clean": {
+    "n_features": 0,
+    "positions": "1..L"
+   },
+   "body_ex_cy_all": {
+    "n_features": 200,
+    "positions": "1..L"
+   },
+   "nterm_ex_cy_all": {
+    "n_features": 200,
+    "positions": "1..L"
+   },
+   "nterm_ex_cy_pos1_30": {
+    "n_features": 200,
+    "positions": "1..30"
+   },
+   "family_auroc_all": {
+    "n_features": 200,
+    "positions": "1..L"
+   },
+   "matched_ctrl_1": {
+    "n_features": 200,
+    "positions": "1..L"
+   },
+   "matched_ctrl_2": {
+    "n_features": 200,
+    "positions": "1..L"
+   },
+   "matched_ctrl_3": {
+    "n_features": 200,
+    "positions": "1..L"
+   }
+  },
+  "downstream": "encoder.layer[24..31] re-run on the edited states; readout is the mean pool of hidden_states[32] over residues 1..L scored by the frozen Layer-32 probe",
+  "batching": "all arms of a protein in one batch; clean is the zero-edit row",
+  "gate": {
+   "split_forward_bit_exact": true,
+   "clean_arm_bit_exact": true,
+   "edit_matches_direct_sum": true,
+   "edit_zero_outside_range": true,
+   "edit_zero_for_empty_set": true,
+   "error_preserving_identity": true,
+   "edited_features_removed": true,
+   "shapes_ok": true
+  },
+  "runtime_min": 27.5
+ }
+}

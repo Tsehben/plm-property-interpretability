@@ -1,0 +1,60 @@
+P4 n=2366 EX=571 clusters=1547; within-family scheme matches rq3_family_parity exactly (40 families, 448 pairs)
+rq4_sae_layer32/rq4_lib.py:242: RuntimeWarning: overflow encountered in matmul
+  out[a:a + chunk] = np.where(den > 0, Wp @ c / den, np.nan)
+  bootstrap clean done (1s)
+  bootstrap body_ex_cy_all done (2s)
+  bootstrap nterm_ex_cy_all done (2s)
+  bootstrap nterm_ex_cy_pos1_30 done (3s)
+  bootstrap family_auroc_all done (4s)
+  bootstrap matched_ctrl_1 done (5s)
+  bootstrap matched_ctrl_2 done (6s)
+  bootstrap matched_ctrl_3 done (7s)
+
+
+# RQ4 Stage 2 — Layer-24 mid-network SAE ablations (frozen Layer-32 probe)
+
+Edit at hidden_states[24], layers 25–32 re-run, mean pool 1..L, Layer-32 probe (C=1e-4). Clean P4 AUROC 0.989064 (stored-embedding reference 0.989064). Within-family: 40 mixed Pfam families, 448 unique EX–CY pairs, 1547 clusters.
+
+## All 8 arms on P4
+
+|arm|\|S\||pos|AUROC|ΔAUROC vs clean [95% CI]|ΔAUROC vs ctrl mean [95% CI]|within-fam|Δwithin vs clean [95% CI]|med Δlog-odds EX|med Δlog-odds CY|flips|
+|---|---|---|---|---|---|---|---|---|---|
+|clean|0|1..L|0.989064|+0.000000 [+0.0000, +0.0000]|+0.000453 [-0.0002, +0.0013]|0.866071|+0.000000 [+0.0000, +0.0000]|+0.0000|+0.0000|0|
+|body_ex_cy_all|200|1..L|0.984162|-0.004902 [-0.0085, -0.0022]|-0.004448 [-0.0081, -0.0016]|0.888393|+0.022321 [-0.0447, +0.1013]|-1.8242|+0.3028|369|
+|nterm_ex_cy_all|200|1..L|0.889030|-0.100034 [-0.1215, -0.0789]|-0.099580 [-0.1212, -0.0784]|0.669643|-0.196429 [-0.4425, +0.0344]|-3.0494|-0.2264|528|
+|nterm_ex_cy_pos1_30|200|1..30|0.984373|-0.004691 [-0.0081, -0.0020]|-0.004238 [-0.0076, -0.0014]|0.875000|+0.008929 [-0.0504, +0.0748]|-0.7141|-0.0115|120|
+|family_auroc_all|200|1..L|0.988965|-0.000099 [-0.0004, +0.0002]|+0.000355 [-0.0004, +0.0013]|0.870536|+0.004464 [-0.0077, +0.0392]|-0.1064|+0.0166|11|
+|matched_ctrl_1|200|1..L|0.988867|-0.000197 [-0.0007, +0.0003]|+0.000256 [-0.0005, +0.0013]|0.863839|-0.002232 [-0.0240, +0.0319]|-0.1221|+0.1407|8|
+|matched_ctrl_2|200|1..L|0.988681|-0.000382 [-0.0012, +0.0002]|+0.000071 [-0.0003, +0.0004]|0.870536|+0.004464 [+0.0000, +0.0410]|-0.0560|+0.1366|8|
+|matched_ctrl_3|200|1..L|0.988283|-0.000781 [-0.0029, +0.0006]|-0.000327 [-0.0016, +0.0005]|0.854911|-0.011161 [-0.0688, +0.0197]|+0.0546|+0.3784|17|
+
+## Layer-24 edit → Layer-32 shift (attenuation / amplification)
+
+|arm|median ‖edit‖₂ (L24 pooled)|mean|median per-residue edit RMS|median ‖shift‖₂ (L32 pooled)|mean|median amplification L32/L24|median \|Δlog-odds\| per unit L32 shift|
+|---|---|---|---|---|---|---|---|
+|clean|0.000|0.000|0.000|0.000|0.000|0.000|0.0000|
+|body_ex_cy_all|28.320|33.069|52.619|28.110|32.740|0.975|0.0150|
+|nterm_ex_cy_all|202.209|204.199|207.594|240.662|260.030|1.192|0.0020|
+|nterm_ex_cy_pos1_30|14.972|22.866|56.846|20.565|32.585|1.410|0.0031|
+|family_auroc_all|11.322|15.138|27.952|10.036|12.340|0.844|0.0039|
+|matched_ctrl_1|21.555|22.945|47.014|39.551|43.659|1.773|0.0036|
+|matched_ctrl_2|23.647|25.852|49.764|34.334|38.530|1.434|0.0039|
+|matched_ctrl_3|23.095|25.838|48.938|37.540|40.918|1.560|0.0085|
+
+## Contrasts
+
+|contrast|arms|ΔAUROC [95% CI]|Δwithin-family [95% CI]|
+|---|---|---|---|
+|positional localisation of the N-terminal set|nterm_ex_cy_pos1_30 − nterm_ex_cy_all|+0.095343 [+0.0748, +0.1163]|+0.205357 [+0.0000, +0.4441]|
+|body vs N-terminal set|body_ex_cy_all − nterm_ex_cy_all|+0.095132 [+0.0740, +0.1160]|+0.218750 [+0.0180, +0.4547]|
+|ancestry proxy vs a matched control|family_auroc_all − matched_ctrl_1|+0.000099 [-0.0004, +0.0006]|+0.006696 [-0.0054, +0.0269]|
+
+## Top-200 selection overlap (Jaccard, Layer 24)
+
+| |body_ex_cy|nterm_ex_cy|family_auroc|
+|---|---|---|---|
+|**body_ex_cy**|1.000|0.067|0.026|
+|**nterm_ex_cy**|0.067|1.000|0.013|
+|**family_auroc**|0.026|0.013|1.000|
+
+wrote rq4_l24_summary.json and rq4_l24_table.tsv (7s)

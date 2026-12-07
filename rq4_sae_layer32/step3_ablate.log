@@ -1,0 +1,120 @@
+rq4_sae_layer32/step3_ablate.py:55: RuntimeWarning: divide by zero encountered in matmul
+  u = w_dec @ v                                               # (4096,) log-odds per unit s_mean_std
+rq4_sae_layer32/step3_ablate.py:55: RuntimeWarning: overflow encountered in matmul
+  u = w_dec @ v                                               # (4096,) log-odds per unit s_mean_std
+rq4_sae_layer32/step3_ablate.py:55: RuntimeWarning: invalid value encountered in matmul
+  u = w_dec @ v                                               # (4096,) log-odds per unit s_mean_std
+rq4_sae_layer32/step3_ablate.py:71: RuntimeWarning: divide by zero encountered in matmul
+  recon_full = sms @ w_dec + np.outer(sc[:, 1], b_pre) + sc[:, 0][:, None]
+rq4_sae_layer32/step3_ablate.py:71: RuntimeWarning: overflow encountered in matmul
+  recon_full = sms @ w_dec + np.outer(sc[:, 1], b_pre) + sc[:, 0][:, None]
+rq4_sae_layer32/step3_ablate.py:71: RuntimeWarning: invalid value encountered in matmul
+  recon_full = sms @ w_dec + np.outer(sc[:, 1], b_pre) + sc[:, 0][:, None]
+P4: n=2366 EX=571 clusters=1547 mixed_families=40 pairs=448
+rq4_sae_layer32/step3_ablate.py:71: RuntimeWarning: divide by zero encountered in matmul
+  recon_full = sms @ w_dec + np.outer(sc[:, 1], b_pre) + sc[:, 0][:, None]
+rq4_sae_layer32/step3_ablate.py:71: RuntimeWarning: overflow encountered in matmul
+  recon_full = sms @ w_dec + np.outer(sc[:, 1], b_pre) + sc[:, 0][:, None]
+rq4_sae_layer32/step3_ablate.py:71: RuntimeWarning: invalid value encountered in matmul
+  recon_full = sms @ w_dec + np.outer(sc[:, 1], b_pre) + sc[:, 0][:, None]
+P3: n=2548 EX=584 clusters=1637 mixed_families=39 pairs=253
+P4 within-family structure matches rq3_family_parity exactly (40 families, 448 pairs)
+rq4_sae_layer32/step3_ablate.py:92: RuntimeWarning: divide by zero encountered in matmul
+  _full = L.log_odds(_s['x_raw'] - _s['sms'][:, _sel] @ w_dec[_sel], probe)
+rq4_sae_layer32/step3_ablate.py:92: RuntimeWarning: overflow encountered in matmul
+  _full = L.log_odds(_s['x_raw'] - _s['sms'][:, _sel] @ w_dec[_sel], probe)
+rq4_sae_layer32/step3_ablate.py:92: RuntimeWarning: invalid value encountered in matmul
+  _full = L.log_odds(_s['x_raw'] - _s['sms'][:, _sel] @ w_dec[_sel], probe)
+linearity gate: max |full-path - dot-product| log-odds = 6.661e-15
+control sets built: 20 pools x 200 draws (1s)
+  P4 N=25 point estimates done (4s)
+  P4 N=50 point estimates done (9s)
+  P4 N=100 point estimates done (16s)
+  P4 N=200 point estimates done (30s)
+  P3 N=25 point estimates done (33s)
+  P3 N=50 point estimates done (38s)
+  P3 N=100 point estimates done (46s)
+  P3 N=200 point estimates done (60s)
+rq4_sae_layer32/rq4_lib.py:242: RuntimeWarning: overflow encountered in matmul
+  out[a:a + chunk] = np.where(den > 0, Wp @ c / den, np.nan)
+  P4 clean bootstrap done (61s)
+  P3 clean bootstrap done (62s)
+  P4/raw target bootstrap done (67s)
+  P4/recon target bootstrap done (72s)
+  P3/raw target bootstrap done (77s)
+  P3/recon target bootstrap done (83s)
+  P4 control bootstrap ('matched', 'nterm_ex_cy', 200) done (147s)
+  P4 control bootstrap ('matched', 'body_ex_cy', 200) done (211s)
+  P4 control bootstrap ('matched', 'within_family', 200) done (276s)
+  P4 control bootstrap ('matched', 'family_auroc', 200) done (341s)
+  P4 control bootstrap ('unstratified', None, 200) done (406s)
+
+
+# RQ4 Stage 1 — Layer-32 SAE pooled set ablations
+
+Probe: layer 32 mean pool, C=1e-4, refit on P1+P2; clean P4 AUROC 0.989064 (saved reference 0.989064).  Live features: 4096 / 4096.  Linearity gate: 6.7e-15 log-odds.
+
+## Top-200 selection overlap (Jaccard)
+
+| |nterm_ex_cy|body_ex_cy|within_family|family_auroc|
+|---|---|---|---|---|
+|**nterm_ex_cy**|1.000|0.090|0.099|0.018|
+|**body_ex_cy**|0.090|1.000|0.105|0.036|
+|**within_family**|0.099|0.105|1.000|0.039|
+|**family_auroc**|0.018|0.036|0.039|1.000|
+
+## Headline: N=200, raw (error-preserving), P4  (clean AUROC 0.989064, clean within-family 0.866071)
+
+|criterion|AUROC|ΔAUROC vs clean [95% CI]|ΔAUROC vs matched ctl|z|ΔAUROC vs unstrat ctl|z|within-fam|Δwithin vs clean|med Δlog-odds EX|med Δlog-odds CY|
+|---|---|---|---|---|---|---|---|---|---|---|
+|nterm_ex_cy|0.982336|-0.006728 [-0.0112, -0.0035]|-0.006593|-17.80|-0.006582|-23.10|0.868304|+0.002232|-1.3258|+0.2897|
+|body_ex_cy|0.973723|-0.015340 [-0.0239, -0.0092]|-0.015248|-70.61|-0.015194|-53.33|0.843750|-0.022321|-2.0693|+0.6829|
+|within_family|0.985228|-0.003836 [-0.0069, -0.0016]|-0.003717|-12.19|-0.003690|-12.95|0.879464|+0.013393|-1.7955|+0.0308|
+|family_auroc|0.988970|-0.000094 [-0.0004, +0.0002]|+0.000015|+0.07|+0.000052|+0.18|0.868304|+0.002232|-0.0955|-0.0096|
+
+### Control neutrality check (N=200, raw, P4) — controls should sit near zero
+
+|criterion|matched ctl ΔAUROC|matched ctl med Δz EX|matched ctl med Δz CY|unstrat ctl ΔAUROC|unstrat ctl med Δz EX|unstrat ctl med Δz CY|
+|---|---|---|---|---|---|---|
+|nterm_ex_cy|-0.000135|-0.1084|+0.1353|-0.000146|-0.1040|+0.0422|
+|body_ex_cy|-0.000092|-0.0505|+0.0470|-0.000146|-0.1040|+0.0422|
+|within_family|-0.000119|-0.0536|+0.0745|-0.000146|-0.1040|+0.0422|
+|family_auroc|-0.000109|-0.1190|+0.0025|-0.000146|-0.1040|+0.0422|
+
+## P4 / raw (clean AUROC 0.989064)
+
+|N|nterm_ex_cy|body_ex_cy|within_family|family_auroc| (ΔAUROC vs clean)
+|---|---|---|---|---|
+|25|-0.00157|-0.00425|-0.00083|-0.00002|
+|50|-0.00215|-0.00486|-0.00178|-0.00006|
+|100|-0.00329|-0.01099|-0.00293|-0.00016|
+|200|-0.00673|-0.01534|-0.00384|-0.00009|
+
+## P4 / recon (clean AUROC 0.988632)
+
+|N|nterm_ex_cy|body_ex_cy|within_family|family_auroc| (ΔAUROC vs clean)
+|---|---|---|---|---|
+|25|-0.00303|-0.00507|-0.00097|-0.00005|
+|50|-0.00371|-0.00550|-0.00212|-0.00006|
+|100|-0.00526|-0.01687|-0.00519|-0.00016|
+|200|-0.01167|-0.02440|-0.00621|-0.00017|
+
+## P3 / raw (clean AUROC 0.990975)
+
+|N|nterm_ex_cy|body_ex_cy|within_family|family_auroc| (ΔAUROC vs clean)
+|---|---|---|---|---|
+|25|-0.00321|-0.00311|-0.00063|-0.00010|
+|50|-0.00295|-0.00392|-0.00026|-0.00015|
+|100|-0.00348|-0.00937|-0.00237|+0.00018|
+|200|-0.00565|-0.01519|-0.00246|+0.00033|
+
+## P3 / recon (clean AUROC 0.988387)
+
+|N|nterm_ex_cy|body_ex_cy|within_family|family_auroc| (ΔAUROC vs clean)
+|---|---|---|---|---|
+|25|-0.00682|-0.00344|-0.00121|-0.00021|
+|50|-0.00638|-0.00407|-0.00089|-0.00028|
+|100|-0.00757|-0.01099|-0.00574|+0.00003|
+|200|-0.01368|-0.01992|-0.00618|+0.00014|
+
+wrote rq4_l32_summary.json and rq4_l32_table.tsv (406s)

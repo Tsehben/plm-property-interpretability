@@ -57,3 +57,11 @@ layer_sweep/v1/emb_store/
 # --- SignalP 6.0: academic licence, do not redistribute --------------------
 # Downloaded from DTU under licence; keep local only.
 signal6/
+
+# --- Regenerable RQ4 SAE activation caches, 764 MB -------------------------
+# Per-protein 4,096-d SAE summary vectors (no per-residue tensors).  Rebuild
+# with rq4_sae_layer32/step1_extract.py and rq4_sae_layer24/step1_discover_l24.py;
+# both are resume-safe and gated on the saved input SHA-256 manifests.
+rq4_sae_layer32/cache/
+rq4_sae_layer24/cache_p1p2/
+rq4_sae_layer24/cache_p4/

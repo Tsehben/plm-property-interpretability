@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Build reports/deeploc_rq1_rq3_parity_report.pdf (parity-aligned RQ1 + RQ3, DeepLoc EX vs CY).
+"""Build reports/deeploc_parity_report.pdf (parity-aligned RQ1 + RQ3 + RQ4, DeepLoc EX vs CY).
 
-Read-only on saved outputs: rq1_mean_pool_cv/, rq3_family_parity/ and rq1_mean_pool/ (C=1 reference).
-No model is refit, no inference is run, P0 is never read and SignalP 6.0 is never loaded. Every number,
-count and interval in the PDF is pulled from those files at build time; the single derived value (UniProt
-equal-family AUROC of the C=1 probe) is recomputed from saved rq1_mean_pool log-odds with an estimator
-that is first checked to reproduce the saved tuned-C value exactly.
+Read-only on saved outputs: rq1_mean_pool_cv/, rq3_family_parity/, rq1_mean_pool/ (C=1 reference),
+rq4_sae_layer32/ (Stage 1 pooled SAE ablations + follow-up) and rq4_sae_layer24/ (Stage 2 mid-network
+causal ablations). No model is refit, no inference is run, P0 is never read and SignalP 6.0 is never
+loaded. Every number, count and interval in the PDF is pulled from those files at build time; the single
+derived value (UniProt equal-family AUROC of the C=1 probe) is recomputed from saved rq1_mean_pool
+log-odds with an estimator that is first checked to reproduce the saved tuned-C value exactly.
 
 Usage:  python3 reports/build_parity_report.py [--keep-build DIR]
 Needs:  numpy, pandas, matplotlib, pypdf, and pdflatex (TeX Live) on PATH.
@@ -20,7 +21,8 @@ from matplotlib.gridspec import GridSpec
 
 sys.dont_write_bytecode = True
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_PDF = os.path.join(REPO, 'reports', 'deeploc_rq1_rq3_parity_report.pdf')
+OUT_PDF = os.path.join(REPO, 'reports', 'deeploc_parity_report.pdf')
+OLD_PDF = os.path.join(REPO, 'reports', 'deeploc_rq1_rq3_parity_report.pdf')
 SRC = {
     'rq1cv_summary': 'rq1_mean_pool_cv/p4_summary.json',
     'rq1cv_selection': 'rq1_mean_pool_cv/layer_selection.json',
@@ -33,6 +35,11 @@ SRC = {
     'rq3_summary': 'rq3_family_parity/rq3_parity_summary.json',
     'rq3_table': 'rq3_family_parity/rq3_parity_table.tsv',
     'rq3_p4': 'rq3_family_parity/p4_parity_table.tsv',
+    'rq4a_summary': 'rq4_sae_layer32/rq4_l32_summary.json',
+    'rq4a_followup': 'rq4_sae_layer32/rq4_l32_followup.json',
+    'rq4a_sel': 'rq4_sae_layer32/selected_features.json',
+    'rq4b_summary': 'rq4_sae_layer24/rq4_l24_summary.json',
+    'rq4b_sel': 'rq4_sae_layer24/selected_features_l24.json',
 }
 P = lambda rel: os.path.join(REPO, rel)
 
@@ -53,6 +60,39 @@ Z1 = np.load(P(SRC['rq1_scores']))
 ARM = S1['arms']; CMP = {c['comparison']: c for c in S1['comparisons']}
 assert S1['bootstrap']['n_undefined'] == 0 and 'reproduced exactly' in S3['reproduction_check']
 assert len(P4) == S1['P4']['n'] and P4.cluster_id.nunique() == S1['P4']['n_clusters_id30']
+
+# ---------------------------------------------------------------- RQ4 (read-only)
+Q1, QF, QSEL = J('rq4a_summary'), J('rq4a_followup'), J('rq4a_sel')
+Q2, QSEL2 = J('rq4b_summary'), J('rq4b_sel')
+NPRIM = QF['check2_edit_norm_alignment_P4']['body_ex_cy']['set_size']
+A24 = {a['arm']: a for a in Q2['arms']}
+CON24 = {c['contrast']: c for c in Q2['contrasts']}
+UNI = {k: QF['check1_joint_ablation'][k] for k in ('P4/raw', 'P3/raw', 'P4/recon')}
+CHK2 = QF['check2_edit_norm_alignment_P4']
+KUNION = QF['union']['K']
+
+
+def q1(crit, split='P4', mode='raw', N=NPRIM):
+    m = [x for x in Q1['rows'] if x['criterion'] == crit and x['split'] == split and x['mode'] == mode and x['N'] == N]
+    assert len(m) == 1, (crit, split, mode, N, len(m))
+    return m[0]
+
+
+# both RQ4 stages must be reading out through the same frozen layer-32 probe as RQ1 Table 1,
+# and scoring the same P4 cohort and the same within-family pair set as RQ3
+CLEAN32 = Q1['probe']['P4_auroc_clean_raw']
+assert abs(CLEAN32 - ARM['esm_cv_L32']['auroc']['value']) < 1e-6, 'RQ4 clean arm is not the RQ1 L32 probe'
+assert Q2['clean_auroc_runner'] == CLEAN32, 'Stage 2 runner clean != Stage 1 clean'
+assert Q2['readout_layer'] == Q1['probe']['layer'] == 32 and Q2['edit_layer'] == 24
+assert Q1['splits']['P4']['n'] == Q2['split']['n'] == S1['P4']['n']
+assert Q1['splits']['P4']['clusters_id30'] == Q2['split']['clusters_id30'] == S1['P4']['n_clusters_id30']
+for _k, _v in (('mixed_families', 'n_mixed_families_P4'), ('within_family_pairs', 'n_unique_pairs_P4')):
+    assert Q1['splits']['P4'][_k] == Q2['split'][_k] == CFG['label_derived_facts']['pfam_any'][_v]
+assert QSEL['frozen_before_any_P3_or_P4_score'] and QSEL2['frozen_before_any_P3_or_P4_score']
+assert KUNION == len(set(QSEL['criteria']['body_ex_cy']['top'][str(NPRIM)])
+                      | set(QSEL['criteria']['nterm_ex_cy']['top'][str(NPRIM)]))
+assert Q1['bootstrap']['B'] == Q2['bootstrap']['B'] == S1['bootstrap']['B']
+assert Q1['bootstrap']['seed'] == Q2['bootstrap']['seed'] == S1['bootstrap']['seed']
 
 
 def r(scheme, stratum, score):
@@ -266,6 +306,77 @@ def fig3(path):
     fig.savefig(path); plt.close(fig)
 
 
+def fig4(path):
+    """Delta AUROC with 95% cluster-bootstrap CIs: Stage 1 (L32 pooled) and Stage 2 (L24 causal).
+
+    Panel b is drawn on a broken x-axis: nterm_ex_cy at 1..L sits near -0.10, two orders of
+    magnitude from every controlled arm, and squeezing them onto one scale would hide the
+    arms the figure exists to compare.
+    """
+    ACT, UNC, NUL = COL['esm'], COL['comp21'], '#8C8C8C'
+    fig = plt.figure(figsize=(6.6, 2.30))
+    outer = GridSpec(1, 2, width_ratios=[1.0, 1.12], wspace=0.70, left=0.175, right=0.988, top=0.86, bottom=0.21)
+    inner = outer[1].subgridspec(1, 2, width_ratios=[0.38, 1.0], wspace=0.07)
+
+    def bars(ax, rows, xlim, ticks, show_y=True, nrow=None):
+        n = nrow or len(rows)
+        yy = np.arange(n)[::-1]
+        for (lab, v, lo, hi, c), yv in zip(rows, yy):
+            ax.plot([lo, hi], [yv, yv], color=c, lw=1.8, solid_capstyle='round', zorder=3)
+            ax.scatter([v], [yv], s=26, color=c, marker='o', edgecolor='white', lw=0.8, zorder=4)
+        ax.axvline(0, color='#8C8C8C', lw=0.8, zorder=1)
+        ax.set_yticks(yy)
+        # NB: no sharey between the broken halves -- shared axes also share the tick formatter,
+        # so blanking the right half's labels would blank the left half's too.
+        ax.set_yticklabels([r[0] for r in rows] if show_y else [''] * n)
+        ax.tick_params(axis='y', length=0, colors=INK)
+        ax.set_ylim(-0.6, n - 0.4); ax.set_xlim(*xlim); ax.set_xticks(ticks)
+        ax.grid(axis='y', visible=False)
+        return yy
+
+    # ---- panel a: Stage 1, layer-32 pooled, N = 200, raw
+    rows_a = []
+    for k, lab in (('body_ex_cy', 'body_ex_cy'), ('nterm_ex_cy', 'nterm_ex_cy'),
+                   ('within_family', 'within_family'), ('family_auroc', 'family_auroc')):
+        x = q1(k)
+        lo, hi = x['ci_d_auroc_vs_clean']
+        rows_a.append((lab, x['d_auroc_vs_clean'], lo, hi, ACT if resolved(lo, hi) else NUL))
+    u = UNI['P4/raw']; ulo, uhi = u['ci_d_auroc_union']
+    rows_a.append((f'body $\\cup$ nterm (K={KUNION})', u['d_auroc_union'], ulo, uhi, ACT))
+    ax = fig.add_subplot(outer[0])
+    bars(ax, rows_a, (-0.040, 0.004), [-0.03, -0.02, -0.01, 0.0])
+    ax.set_xlabel('$\\Delta$ AUROC vs clean')
+    ax.set_title('a   Stage 1: layer-32 pooled edit', loc='left', color=INK, fontsize=8.6, fontweight='bold')
+
+    # ---- panel b: Stage 2, layer-24 causal edit, broken x-axis
+    rows_b = []
+    for arm, lab, col in (('body_ex_cy_all', 'body_ex_cy (1..L)', ACT),
+                          ('nterm_ex_cy_pos1_30', 'nterm_ex_cy (1..30)', ACT),
+                          ('nterm_ex_cy_all', 'nterm_ex_cy (1..L)', UNC),
+                          ('family_auroc_all', 'family_auroc (1..L)', NUL),
+                          ('matched_ctrl_1', 'matched_ctrl_1', NUL),
+                          ('matched_ctrl_2', 'matched_ctrl_2', NUL),
+                          ('matched_ctrl_3', 'matched_ctrl_3', NUL)):
+        a = A24[arm]; lo, hi = a['ci_d_auroc_vs_clean']
+        rows_b.append((lab, a['d_auroc_vs_clean'], lo, hi, col))
+    bl = fig.add_subplot(inner[0]); br = fig.add_subplot(inner[1])
+    # each half keeps every row slot and blanks the values that belong to the other half, so the
+    # two axes stay aligned row-for-row with the shared y labels on the left
+    def half(keep):
+        return [r if keep(r[1]) else (r[0], np.nan, np.nan, np.nan, r[4]) for r in rows_b]
+    bars(bl, half(lambda v: v < -0.05), (-0.132, -0.068), [-0.10])
+    bars(br, half(lambda v: v > -0.05), (-0.0115, 0.0030), [-0.01, -0.005, 0.0], show_y=False)
+    bl.spines['right'].set_visible(False)
+    br.spines['left'].set_visible(True); br.spines['left'].set_linestyle((0, (2, 2)))
+    br.spines['left'].set_color('#B8B8B8')
+    for ax_, xa in ((bl, 1.0), (br, 0.0)):   # diagonal break marks
+        ax_.plot([xa - 0.035, xa + 0.035], [-0.013, 0.013], transform=ax_.transAxes, color='#8C8C8C',
+                 lw=0.9, clip_on=False, zorder=7)
+    br.set_xlabel('$\\Delta$ AUROC vs clean')
+    bl.set_title('b   Stage 2: layer-24 causal edit', loc='left', color=INK, fontsize=8.6, fontweight='bold')
+    fig.savefig(path); plt.close(fig)
+
+
 # ---------------------------------------------------------------- LaTeX
 def tex_escape(s):
     return s.replace('_', r'\_').replace('%', r'\%').replace('&', r'\&')
@@ -361,17 +472,17 @@ def build_tex():
 \renewcommand{\arraystretch}{1.12}
 \pagestyle{fancy}\fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}\renewcommand{\headrule}{{\color{rulec}\hrule height\headrulewidth}}
-\fancyhead[L]{\tg{DeepLoc EX vs CY \textperiodcentered{} parity-aligned RQ1 \& RQ3}}
+\fancyhead[L]{\tg{DeepLoc EX vs CY \textperiodcentered{} parity-aligned RQ1, RQ3 \& RQ4}}
 \fancyhead[R]{\tg{P4 development evaluation \textperiodcentered{} P0 not read}}
 \fancyfoot[C]{\tg{\thepage\ / \pageref{LastPage}}}
 \begin{document}
 '''
     e(head)
     commit = subprocess.run(['git', '-C', REPO, 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip() or 'n/a'
-    e(r'''{\sffamily\bfseries\LARGE Parity-aligned RQ1 \& RQ3 results: ESM-2 mean-pool probe\\[2pt] and within-family control for DeepLoc localisation (EX vs CY)}\par
+    e(r'''{\sffamily\bfseries\LARGE RQ1, RQ3 \& RQ4: ESM-2 mean-pool probe, within-family control\\[2pt] and causal SAE ablations for DeepLoc localisation (EX vs CY)}\par
 \vspace{4pt}
-{\small\color{muted} Prepared for the \texttt{NESG-analysis} track \textperiodcentered{} branch \texttt{deeploc} @ \texttt{''' + commit +
-      r'''}\\ Saved outputs: \texttt{rq1\_mean\_pool\_cv/}, \texttt{rq3\_family\_parity/} \textperiodcentered{} P4 = ''' +
+{\small\color{muted} Parity-aligned results prepared for the \texttt{NESG-analysis} track \textperiodcentered{} branch \texttt{deeploc} @ \texttt{''' + commit +
+      r'''}\\ Saved outputs: \texttt{rq1\_mean\_pool\_cv/}, \texttt{rq3\_family\_parity/}, \texttt{rq4\_sae\_layer32/}, \texttt{rq4\_sae\_layer24/} \textperiodcentered{} P4 = ''' +
       f'{thou(NP4)} proteins ({NEX} EX / {thou(NCY)} CY), {thou(NCL)} 30\\%-identity clusters' + r'''}\par
 \vspace{2pt}{\color{rulec}\rule{\linewidth}{0.4pt}}
 ''')
@@ -401,7 +512,7 @@ def build_tex():
 
     # ---------- 2. Protocol
     e(r'''\section{Experimental protocol and parity with \texttt{NESG-analysis}}
-Each RQ1/RQ3 component was re-run to match the \texttt{NESG-analysis} conventions wherever local data allow (Table~\ref{tab:parity}).
+Each RQ1/RQ3 component was re-run to match the \texttt{NESG-analysis} conventions wherever local data allow (Table~\ref{tab:parity}); the RQ4 ablation mechanics are compared in Section~\ref{sec:rq4a}.
 \begin{table}[H]\centering\footnotesize
 \caption{Protocol parity. Upper block: identical in both tracks. Lower block: remaining differences.}\label{tab:parity}
 \renewcommand{\arraystretch}{1.05}
@@ -423,7 +534,7 @@ Novelty & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.81\linewidth}}{\text
 Pfam annotation & UniProt Pfam cross-refs, all IDs kept; \textbf{no clan e-value resolution} (no local coordinates/e-values) & hmmscan GA hits, same-clan e-value competition \\
 Layer choice & Selected on P3 across ''' + f'{nlayers}' + r''' layers $\to$ L''' + f'{L}' + r''' & Reads layers 32/33 \\
 Homology groups & Greedy set-cover 30\%-identity clusters (''' + f'{thou(NCL)}' + r''' in P4) & Connected components \\
-Bootstrap & ''' + f'{B:,}' + r''' whole-cluster draws, seed ''' + f'{SEED}' + r''' (shared by all RQ1/RQ3 outputs) & 1,000 draws, seed 1031 (test/within-family); 2,000, seed 20261118 (val) \\
+Bootstrap & ''' + f'{B:,}' + r''' whole-cluster draws, seed ''' + f'{SEED}' + r''' (shared by all RQ1/RQ3/RQ4 outputs) & 1,000 draws, seed 1031 (test/within-family); 2,000, seed 20261118 (val) \\
 Evaluation split & P4 development split; \textbf{P0 hard-excluded} (never read) & NESG test cohort \\
 SignalP 6.0 & Excluded by design (licence); never loaded & --- \\
 \bottomrule
@@ -553,17 +664,173 @@ Score & Matched & Within-family [95\% CI] & Matched $-$ Within [95\% CI] & Macro
       f"{rng(b4_cl)} clusters, {rng(b4_und)} of {B:,} draws are undefined, and its intervals are degenerate (e.g.\\ UniProt within "
       f"{ci(b4['uniprot_family']['within'].ci_lo, b4['uniprot_family']['within'].ci_hi)}); it is kept in the TSV as a diagnostic.\n" + r'''\end{itemize}
 ''')
-    # ---------- 6. Next step
-    e(r'''\section{Next step: bridge to RQ4 (causal SAE ablations)}
-''' + f"Holding family constant barely moves ESM-2 (Matched $-$ Within {sg(hp['matched_minus_within'].value)}). Removing the first-30 N-terminal composition "
-      f"features, by contrast, lowers the composition baseline's within-family AUROC from {num(w41.value)} to {num(w21.value)} "
-      f"(point estimates; no paired CI is saved and both within-family CIs are wide). "
-      f"Together these suggest that what separates EX from CY inside a family is an N-terminal, signal-peptide-like cue rather than family identity. "
-      f"Layer {L} is not one of the available InterProt SAE layers, so RQ4 will run causal SAE ablations on an available SAE layer: layer 32, whose probe at the same "
-      f"tuned C\\,=\\,{fmtC(SEL['layer_32_tuned']['C'])} matches layer {L} to within {abs(l32t['auroc']['value'] - ARM['esm_cv']['auroc']['value']):.4f} P4 AUROC "
-      f"(Table~\\ref{{tab:rq1}}), and/or earlier SAE layers (e.g.\\ layers 8 and 24), each with a probe frozen on that layer. Ablating SAE features, especially "
-      f"those localised to the N-terminal residues, and measuring the change in the frozen probe's within-family and All P4 AUROC tests the cue directly: "
-      f"if ESM-2 relies on it, N-terminal feature ablations should degrade the probe much more than matched random ablations.\n")
+    # ---------- 6. RQ4 Stage 1
+    def a4(d, dd=4):
+        lo, hi = d['ci_d_auroc_vs_clean'] if 'ci_d_auroc_vs_clean' in d else d['ci_d_auroc_union']
+        v = d['d_auroc_vs_clean'] if 'd_auroc_vs_clean' in d else d['d_auroc_union']
+        return sg(v, dd) + ' ' + ci(lo, hi, dd, True) + mark(lo, hi)
+
+    s1rows = []
+    for k in ('body_ex_cy', 'nterm_ex_cy', 'within_family', 'family_auroc'):
+        x, x3, xr = q1(k), q1(k, split='P3'), q1(k, mode='recon')
+        mlo, mhi = x['ci_d_auroc_vs_mctl']
+        s1rows.append(
+            f"\\texttt{{{tex_escape(k)}}} & {num(x['target_auroc'], 4)} & {a4(x)} & "
+            f"{sg(x['d_auroc_vs_mctl'], 4)} {ci(mlo, mhi, 4, True)}{mark(mlo, mhi)} & "
+            f"{sg(x['med_log_odds_shift_EX'], 2)} / {sg(x['med_log_odds_shift_CY'], 2)} & "
+            f"{sg(x3['d_auroc_vs_clean'], 4)} & {sg(xr['d_auroc_vs_clean'], 4)} \\\\")
+    u, u3, ur = UNI['P4/raw'], UNI['P3/raw'], UNI['P4/recon']
+    umlo, umhi = u['ci_d_auroc_vs_mctl']
+    s1rows.append(r'\midrule')
+    s1rows.append(
+        f"\\texttt{{body}} $\\cup$ \\texttt{{nterm}} ($K$\\,=\\,{KUNION}) & {num(u['union_auroc'], 4)} & {a4(u)} & "
+        f"{sg(u['d_auroc_vs_mctl'], 4)} {ci(umlo, umhi, 4, True)}{mark(umlo, umhi)} & "
+        f"{sg(u['union_med_dz_EX'], 2)} / {sg(u['union_med_dz_CY'], 2)} & "
+        f"{sg(u3['d_auroc_union'], 4)} & {sg(ur['d_auroc_union'], 4)} \\\\")
+    algn = '\n'.join(
+        f"\\texttt{{{tex_escape(k)}}} & {num(CHK2[k]['median_ratio_to_x_raw'])} ({num(CHK2[k]['mctl_median_ratio_to_x_raw'])}) & "
+        f"{num(CHK2[k]['median_abs_cos_probe'])} ({num(CHK2[k]['mctl_median_abs_cos_probe'])}) & "
+        f"{CHK2[k]['alignment_ratio_target_over_ctl']:.2f}$\\times$ & {CHK2[k]['norm_ratio_target_over_ctl']:.2f}$\\times$ \\\\"
+        for k in ('body_ex_cy', 'nterm_ex_cy', 'within_family', 'family_auroc'))
+    uie_lo, uie_hi = u['ci_interaction_incl_excl']
+    ub_lo, ub_hi = u['ci_d_auroc_union_minus_body']
+    bod, fam = CHK2['body_ex_cy'], CHK2['family_auroc']
+    e(r'''\section{RQ4 Stage 1: pooled SAE ablations at layer 32 (\texttt{rq4\_sae\_layer32/})}\label{sec:rq4a}
+''' + f"The InterProt SAE (4,096 features, top-$k$\\,=\\,128) publishes no layer-{L} dictionary, so RQ4 reads out through the layer-32 probe, "
+      f"which matches layer {L} to within {abs(l32t['auroc']['value'] - ARM['esm_cv']['auroc']['value']):.4f} P4 AUROC at the same tuned C (Table~\\ref{{tab:rq1}}). "
+      f"Stage 1 follows the \\texttt{{NESG-analysis}} mechanics: features are removed from the \\emph{{pooled}} vector, "
+      r"$x' = x - \sum_{f \in S} \bar{s}_f w_{\mathrm{dec},f}$, with no ESM-2 re-run. The primary \texttt{raw} mode subtracts that term from the real "
+      r"embedding, so the SAE reconstruction error survives; the \texttt{recon} mode edits the SAE reconstruction instead and therefore also discards the "
+      r"error, which is the NESG default. " +
+      f"All {NPRIM}-feature sets were selected on P1+P2 only, with no SignalP input, and frozen before any P4 score was read "
+      f"(Jaccard overlap between sets {min(v for a in QSEL['jaccard_top200'] for k2, v in QSEL['jaccard_top200'][a].items() if k2 != a):.3f}--"
+      f"{max(v for a in QSEL['jaccard_top200'] for k2, v in QSEL['jaccard_top200'][a].items() if k2 != a):.3f}, so the arms are near-disjoint).\n" + r'''
+\begin{table}[H]\centering\footnotesize
+\caption{Layer-32 pooled ablations on P4, $N$\,=\,''' + f'{NPRIM}' + r''' per set, \texttt{raw} (error-preserving) mode; clean AUROC ''' +
+      f"{num(CLEAN32, 4)}. Matched controls are {Q1['controls']['n_per_pool']} random live-feature sets of the same activation-magnitude profile; "
+      r'''the last two columns repeat the contrast on P3 and under \texttt{recon}.}\label{tab:rq4a}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}Xccccrr@{}}
+\toprule
+Feature set & P4 AUROC & $\Delta$ AUROC vs clean [95\% CI] & vs matched ctrl [95\% CI] & \makecell{med $\Delta$ log-odds\\EX / CY} & P3 & \texttt{recon} \\
+\midrule
+''' + '\n'.join(s1rows) + r'''
+\bottomrule
+\multicolumn{7}{@{}l}{\footnotesize \dag\ 95\% CI excludes 0. CIs are the paired whole-cluster bootstrap (''' + f'{B:,}' + r''' draws, seed ''' + f'{SEED}' + r''').}
+\end{tabularx}
+\end{table}
+''' + f"\\textbf{{Direction, not edit size, drives the drops.}} Every effective set makes a \\emph{{smaller}} pooled edit than its matched control "
+      f"(Table~\\ref{{tab:rq4b}}): \\texttt{{body\\_ex\\_cy}} removes {num(bod['median_ratio_to_x_raw'])} of the embedding norm against "
+      f"{num(bod['mctl_median_ratio_to_x_raw'])} for random features. Alignment separates them --- its edit is "
+      f"{bod['alignment_ratio_target_over_ctl']:.1f}$\\times$ more aligned with the frozen weight vector than random, while \\texttt{{family\\_auroc}}'s is "
+      f"{fam['alignment_ratio_target_over_ctl']:.2f}$\\times$, \\emph{{less}} aligned than chance despite being {fam['norm_ratio_target_over_ctl']:.2f}$\\times$ "
+      f"the control's size. The probe does not merely ignore sharp Pfam-family detectors; it weights them below random features.\n" + r'''
+\begin{table}[H]\centering\footnotesize
+\caption{Edit size versus probe alignment on P4 (\texttt{raw}, $N$\,=\,''' + f'{NPRIM}' + r'''); matched-control medians in parentheses. $|\cos|$ is the share of the standardised edit lying along the probe weight vector; both ratios are target\,/\,control in that space.}\label{tab:rq4b}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{@{}Xcccc@{}}
+\toprule
+Feature set & median $\lVert\text{edit}\rVert / \lVert x\rVert$ (ctrl) & median $|\cos|$ with probe (ctrl) & Alignment ratio & Size ratio \\
+\midrule
+''' + algn + r'''
+\bottomrule
+\end{tabularx}
+\end{table}
+\begin{itemize}
+''' + f"\\item \\textbf{{The two compartment sets are additive in log-odds, not redundant.}} Their union ($K$\\,=\\,{KUNION}; "
+      f"{QF['union']['n_intersection']} shared) costs {sg(u['d_auroc_union'], 4)}, and adding \\texttt{{nterm\\_ex\\_cy}} on top of "
+      f"\\texttt{{body\\_ex\\_cy}} is worth a further {sg(u['d_auroc_union_minus_body'], 4)} {ci(ub_lo, ub_hi, 4, True)}, so neither subsumes the other. "
+      f"Log-odds shifts add exactly under a linear probe; the union exceeding the overlap-corrected sum of the parts "
+      f"({sg(u['interaction_incl_excl'], 4)} {ci(uie_lo, uie_hi, 4, True)}) is a property of AUROC near {num(CLEAN32, 3)}, not interaction between the sets.\n"
+      f"\\item \\textbf{{Use the bootstrap CIs, not the control $z$-scores}} (e.g.\\ {q1('body_ex_cy')['z_vs_mctl']:.0f} for \\texttt{{body\\_ex\\_cy}}): "
+      f"those measure spread across the {Q1['controls']['n_per_pool']} control \\emph{{sets}} (SD $\\approx$ {q1('body_ex_cy')['mctl_auroc_sd']:.0e}), "
+      f"far tighter than variation across proteins. Likewise every within-family $\\Delta$ AUROC CI spans 0 "
+      f"({FP['n_unique_pairs_P4']} pairs over {FP['n_eligible_clusters']} clusters), so that column carries no claim.\n"
+      + r'''\end{itemize}
+''')
+    # ---------- 7. RQ4 Stage 2
+    def arow(arm, lab):
+        a = A24[arm]
+        if arm == 'clean':
+            return f"{lab} & {num(a['auroc'], 4)} & " + ' & '.join([r'\multicolumn{1}{c}{---}'] * 4) + r' & 0 \\'
+        lo, hi = a['ci_d_auroc_vs_clean']
+        return (f"{lab} & {num(a['auroc'], 4)} & {sg(a['d_auroc_vs_clean'], 4)} {ci(lo, hi, 4, True)}{mark(lo, hi)} & "
+                f"{sg(a['med_d_log_odds_EX'], 2)} / {sg(a['med_d_log_odds_CY'], 2)} & "
+                f"{a['median_l24_pooled_edit_l2']:.1f} & {a['median_amplification_l32_over_l24']:.2f} & "
+                f"{a['n_label_flips']} \\\\")
+    s2rows = '\n'.join([
+        arow('clean', 'clean'),
+        r'\midrule',
+        arow('body_ex_cy_all', r'\texttt{body\_ex\_cy}, residues $1..L$'),
+        arow('nterm_ex_cy_pos1_30', r'\texttt{nterm\_ex\_cy}, residues $1..30$'),
+        arow('nterm_ex_cy_all', r'\texttt{nterm\_ex\_cy}, residues $1..L$'),
+        r'\midrule',
+        arow('family_auroc_all', r'\texttt{family\_auroc}, residues $1..L$'),
+        arow('matched_ctrl_1', r'\texttt{matched\_ctrl\_1}'),
+        arow('matched_ctrl_2', r'\texttt{matched\_ctrl\_2}'),
+        arow('matched_ctrl_3', r'\texttt{matched\_ctrl\_3}')])
+    pos = CON24['positional localisation of the N-terminal set']
+    nta, ntp, bod2, fam2 = (A24['nterm_ex_cy_all'], A24['nterm_ex_cy_pos1_30'],
+                            A24['body_ex_cy_all'], A24['family_auroc_all'])
+    ctl_amp = [A24[f'matched_ctrl_{i}']['median_amplification_l32_over_l24'] for i in (1, 2, 3)]
+    ctl_edit = [A24[f'matched_ctrl_{i}']['median_l24_pooled_edit_l2'] for i in (1, 2, 3)]
+    ctl_d = [A24[f'matched_ctrl_{i}']['d_auroc_vs_clean'] for i in (1, 2, 3)]
+    g24 = Q2.get('gate', {})
+    e(r'''\section{RQ4 Stage 2: mid-network causal ablations at layer 24 (\texttt{rq4\_sae\_layer24/})}
+''' + f"Stage 2 removes features \\emph{{inside}} the network at "
+      r"$\mathrm{hidden\_states}[24]$ --- $h' = h - (a_{S} W_{\mathrm{dec},S}) \odot \sigma$, preserving the SAE error, $b_{\mathrm{pre}}$ and $\mu$ --- "
+      f"then re-runs layers 25--32 before the same frozen layer-32 probe scores the mean pool. The split forward matches a standard ESM-2 pass bit-for-bit "
+      f"and \\texttt{{clean}} shares the edited arms' batch, so every $\\Delta$ is the edit alone. Sets were re-selected on P1+P2 at layer 24 "
+      f"({QSEL2['live_filter']['n_live']:,} of {QSEL2['live_filter']['n_features_total']:,} live), again SignalP-free, and frozen before P4.\n" + r'''
+\begin{table}[H]\centering\footnotesize
+\caption{Layer-24 causal ablations on P4, $N$\,=\,''' + f'{NPRIM}' + r''' per arm. $\lVert\text{edit}\rVert$: median L2 norm of the layer-24 edit entering a mean pool. Ampl.: the resulting layer-32 pooled shift divided by it. Flips: proteins whose predicted class changes.}\label{tab:rq4c}
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.02}
+\begin{tabularx}{\linewidth}{@{}Xcccccc@{}}
+\toprule
+Arm & P4 AUROC & $\Delta$ AUROC vs clean [95\% CI] & \makecell{med $\Delta$ log-odds\\EX / CY} & $\lVert\text{edit}\rVert$ & \makecell{Ampl.\\L32/L24} & Flips \\
+\midrule
+''' + s2rows + r'''
+\bottomrule
+\multicolumn{7}{@{}l}{\footnotesize \dag\ 95\% CI excludes 0. Each arm is also compared with the mean of the three matched controls; the verdicts agree.}
+\end{tabularx}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{fig4_rq4.pdf}
+\caption{$\Delta$ AUROC with 95\% cluster-bootstrap CIs. \textbf{(a)} Stage 1, pooled layer-32 edits. \textbf{(b)} Stage 2, causal layer-24 edits with layers 25--32 re-run; the axis is broken because \texttt{nterm\_ex\_cy} at $1..L$ (orange, a large and uncontrolled ''' +
+      f"{nta['median_l24_pooled_edit_l2']:.0f}-norm edit) sits two orders of magnitude from the controlled arms. Grey arms have CIs covering 0." + r'''}\label{fig:rq4}
+\end{figure}
+\begin{itemize}
+''' + f"\\item \\textbf{{The ancestry proxy is null mid-network too.}} \\texttt{{family\\_auroc}} costs {sg(fam2['d_auroc_vs_clean'], 4)} "
+      f"{ci(*fam2['ci_d_auroc_vs_clean'], 4, True)} with only {fam2['n_label_flips']} label flips, reproducing the Stage 1 null "
+      f"({sg(q1('family_auroc')['d_auroc_vs_clean'], 4)}) under a genuine causal edit at a second layer. Sharp Pfam-family detectors carry no more "
+      f"causal weight for EX vs CY than magnitude-matched random features, which is what RQ3's flat within-family contrast predicted.\n"
+      f"\\item \\textbf{{Two compartment cues are causally real and survive eight further layers.}} "
+      f"\\texttt{{nterm\\_ex\\_cy}} confined to residues $1..30$ costs {sg(ntp['d_auroc_vs_clean'], 4)} {ci(*ntp['ci_d_auroc_vs_clean'], 4, True)} "
+      f"with a \\emph{{smaller}} edit ({ntp['median_l24_pooled_edit_l2']:.1f}) than the controls ({min(ctl_edit):.1f}--{max(ctl_edit):.1f}), which cost only "
+      f"{sg(max(ctl_d), 4)} to {sg(min(ctl_d), 4)}, and its shift is EX-only ({sg(ntp['med_d_log_odds_EX'], 2)} EX, {sg(ntp['med_d_log_odds_CY'], 2)} CY). "
+      f"\\texttt{{body\\_ex\\_cy}} costs a comparable {sg(bod2['d_auroc_vs_clean'], 4)} {ci(*bod2['ci_d_auroc_vs_clean'], 4, True)} but moves both classes "
+      f"({sg(bod2['med_d_log_odds_EX'], 2)} / {sg(bod2['med_d_log_odds_CY'], 2)}), so thirty residues carry as much causal weight as a different set spread over "
+      f"the whole sequence. The controls' edits are the ones layers 25--32 \\emph{{amplify}} most ({min(ctl_amp):.2f}--{max(ctl_amp):.2f}$\\times$ versus "
+      f"{bod2['median_amplification_l32_over_l24']:.2f}$\\times$ and {fam2['median_amplification_l32_over_l24']:.2f}$\\times$): downstream magnitude is not "
+      f"downstream relevance.\n"
+      f"\\item \\textbf{{The headline {sg(nta['d_auroc_vs_clean'], 3)} drop is not an N-terminal effect.}} Ablating the same {NPRIM} features at every residue "
+      f"costs {sg(nta['d_auroc_vs_clean'], 4)} {ci(*nta['ci_d_auroc_vs_clean'], 4, True)}, but restricting them to residues $1..30$ recovers "
+      f"{100 * pos['d_auroc'] / abs(nta['d_auroc_vs_clean']):.0f}\\% of it (contrast {sg(pos['d_auroc'], 4)} {ci(*pos['ci'], 4, True)}): the damage comes from "
+      f"residues $31..L$, where these features were never selected to act. That arm's edit norm is {nta['median_l24_pooled_edit_l2']:.0f}, about "
+      f"{nta['median_l24_pooled_edit_l2'] / np.mean(ctl_edit):.0f}$\\times$ the controls and "
+      f"{nta['median_l24_pooled_edit_l2'] / ntp['median_l24_pooled_edit_l2']:.0f}$\\times$ its own $1..30$ version, because three dense features carry most of the "
+      f"set's activation mass. It is a large uncontrolled perturbation, not evidence of an N-terminal mechanism.\n"
+      + r'''\end{itemize}
+\section{Synthesis}
+''' + f"\\textbf{{RQ1:}} a properly regularised mean-pool probe reaches {num(ARM['esm_cv']['auroc']['value'], 4)} P4 AUROC and is calibrated, beating composition "
+      f"on both AUROC and log-loss. \\textbf{{RQ3:}} holding Pfam family fixed costs it {sg(hp['matched_minus_within'].value)} "
+      f"{ci(hp['matched_minus_within'].ci_lo, hp['matched_minus_within'].ci_hi, 3, True)} and unseen families cost {sg(su['esm'].value)} "
+      f"{ci(su['esm'].ci_lo, su['esm'].ci_hi, 3, True)}, so the probe is not memorising families. \\textbf{{RQ4:}} causally, that same probe leans on two "
+      f"distinct compartment cues --- an N-terminal, signal-peptide-like cue genuinely localised to residues $1..30$, and a separate sequence-body cue --- while "
+      f"ablating family-identity features changes nothing at either layer, under both pooled and mid-network edits. The correlational reading at the end of RQ3 is "
+      f"therefore confirmed by intervention and sharpened: the N-terminal cue is real but is only one of two. Stage 1 reproduces the \\texttt{{NESG-analysis}} "
+      f"pooled-edit mechanics for side-by-side comparison and Stage 2 adds the causal test they omit; all of it remains a \\emph{{development}} evaluation on P4, "
+      f"awaiting a single frozen pass on the untouched P0 split.\n")
     groups = {}
     for v in SRC.values():
         d, f = v.split('/', 1); groups.setdefault(d, []).append(f)
@@ -587,7 +854,8 @@ def main():
     before = {k: sha(v) for k, v in SRC.items()}
     work = a.keep_build or tempfile.mkdtemp(prefix='parity_report_')
     os.makedirs(work, exist_ok=True)
-    fig1(os.path.join(work, 'fig1_rq1.pdf')); fig2(os.path.join(work, 'fig2_rq3.pdf')); fig3(os.path.join(work, 'fig3_novelty.pdf'))
+    fig1(os.path.join(work, 'fig1_rq1.pdf')); fig2(os.path.join(work, 'fig2_rq3.pdf'))
+    fig3(os.path.join(work, 'fig3_novelty.pdf')); fig4(os.path.join(work, 'fig4_rq4.pdf'))
     tex = build_tex()
     open(os.path.join(work, 'report.tex'), 'w').write(tex)
     for _ in range(2):
@@ -599,6 +867,9 @@ def main():
     os.makedirs(os.path.dirname(OUT_PDF), exist_ok=True)
     shutil.copyfile(os.path.join(work, 'report.pdf'), OUT_PDF)
     assert before == {k: sha(v) for k, v in SRC.items()}, 'a source file changed during the build'
+    if os.path.exists(OLD_PDF) and os.path.abspath(OLD_PDF) != os.path.abspath(OUT_PDF):
+        os.remove(OLD_PDF)
+        print(f'removed superseded {os.path.relpath(OLD_PDF, REPO)}')
     from pypdf import PdfReader
     n = len(PdfReader(OUT_PDF).pages)
     print(f'overfull hboxes: {len(over)}' + (f' (max {max(map(float, over)):.1f}pt)' if over else ''))

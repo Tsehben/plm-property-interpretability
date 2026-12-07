@@ -1,0 +1,52 @@
+<site-packages>/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+device=mps arms=8 sae_sha=8e4f918fef47 probe_sha=f21dad66dc4f
+  arm clean                  |S|=   0 positions=1..L
+  arm body_ex_cy_all         |S|= 200 positions=1..L
+  arm nterm_ex_cy_all        |S|= 200 positions=1..L
+  arm nterm_ex_cy_pos1_30    |S|= 200 positions=1..30
+  arm family_auroc_all       |S|= 200 positions=1..L
+  arm matched_ctrl_1         |S|= 200 positions=1..L
+  arm matched_ctrl_2         |S|= 200 positions=1..L
+  arm matched_ctrl_3         |S|= 200 positions=1..L
+
+gate (10 P1+P2 proteins)...
+  P86040 L=  80 h24=True h32=True clean|dz|=0e+00 errPres=2.5e-06 mass 2850->236 edit24=72.4 shift32=71.5
+  O18734 L= 147 h24=True h32=True clean|dz|=0e+00 errPres=2.6e-06 mass 3942->342 edit24=32.9 shift32=30.8
+  Q05015 L= 223 h24=True h32=True clean|dz|=0e+00 errPres=2.0e-06 mass 3611->190 edit24=18.6 shift32=18.1
+  P26452 L= 295 h24=True h32=True clean|dz|=0e+00 errPres=2.1e-06 mass 5261->472 edit24=20.9 shift32=18.3
+  P91853 L= 368 h24=True h32=True clean|dz|=4e-16 errPres=2.7e-06 mass 7910->471 edit24=21.2 shift32=20.6
+  O94730 L= 449 h24=True h32=True clean|dz|=4e-16 errPres=2.0e-06 mass 14718->1044 edit24=33.8 shift32=30.3
+  Q9Z2D0 L= 545 h24=True h32=True clean|dz|=4e-16 errPres=2.1e-06 mass 14206->1381 edit24=44.1 shift32=31.0
+  Q86T24 L= 672 h24=True h32=True clean|dz|=0e+00 errPres=3.0e-06 mass 15258->1056 edit24=37.5 shift32=32.3
+  Q23TC2 L= 875 h24=True h32=True clean|dz|=0e+00 errPres=2.5e-06 mass 18698->1480 edit24=23.9 shift32=25.1
+  Q06278 L=1022 h24=True h32=True clean|dz|=0e+00 errPres=2.0e-06 mass 15195->894 edit24=17.1 shift32=13.8
+gate OK -> rq4_sae_layer24/ablation_gate_l24.json
+
+P4 sweep: 2366 proteins x 8 arms, resuming at 0
+    100/2366      74s  1.35 prot/s  eta  28.0 min
+    200/2366     150s  1.33 prot/s  eta  27.0 min
+    300/2366     222s  1.35 prot/s  eta  25.5 min
+    400/2366     296s  1.35 prot/s  eta  24.3 min
+    500/2366     365s  1.37 prot/s  eta  22.7 min
+    600/2366     443s  1.36 prot/s  eta  21.7 min
+    700/2366     516s  1.36 prot/s  eta  20.5 min
+    800/2366     591s  1.35 prot/s  eta  19.3 min
+    900/2366     667s  1.35 prot/s  eta  18.1 min
+   1000/2366     743s  1.35 prot/s  eta  16.9 min
+   1100/2366     801s  1.37 prot/s  eta  15.4 min
+   1200/2366     868s  1.38 prot/s  eta  14.1 min
+   1300/2366     891s  1.46 prot/s  eta  12.2 min
+   1400/2366     965s  1.45 prot/s  eta  11.1 min
+   1500/2366    1037s  1.45 prot/s  eta  10.0 min
+   1600/2366    1116s  1.43 prot/s  eta   8.9 min
+   1700/2366    1187s  1.43 prot/s  eta   7.8 min
+   1800/2366    1252s  1.44 prot/s  eta   6.6 min
+   1900/2366    1324s  1.43 prot/s  eta   5.4 min
+   2000/2366    1390s  1.44 prot/s  eta   4.2 min
+   2100/2366    1459s  1.44 prot/s  eta   3.1 min
+   2200/2366    1530s  1.44 prot/s  eta   1.9 min
+   2300/2366    1602s  1.44 prot/s  eta   0.8 min
+   2366/2366    1650s  1.43 prot/s  eta   0.0 min
+
+wrote rq4_sae_layer24/p4_log_odds_l24_arms.npz (27.5 min sweep, 27.8 min total)
