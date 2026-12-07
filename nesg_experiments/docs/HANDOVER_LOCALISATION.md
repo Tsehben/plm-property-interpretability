@@ -17,11 +17,13 @@ That turns "solubility is diffuse" into a finding rather than a blind spot.
 | # | What | Needs | Script |
 |---|---|---|---|
 | 1 | Per-residue contributions and the N-terminal enrichment number | per-residue ESM-2 maps for your proteins | `experiments/localisation_residue.py` (steps 0–3) |
-| 2 | Delete the N-terminal-composition directions, refit, compare with controls | same run | same script (step 4) |
+| 2 | The intermediate property, N-terminal hydrophobicity (`h_max`, `h_len` from your `nterminal.py`): decodable? used by the probe? deleted? hidden by matching? Plus N-terminal composition deletion | same run | same script (steps 4–6) |
 | 3 | 3D colouring of one or two secreted proteins | ESMFold structures | adapt `experiments/fold_structures.py` (optional) |
 | 4 | SAE features at the residue level | SAE layer (32), adaptation | `experiments/sae_residue.py` (NESG-wired; see below) |
 
 Steps 1 and 2 are one command. It takes minutes on a laptop once the maps exist.
+Your `nterminal.py` is in the repo unchanged as `experiments/nterminal.py`, so both tracks
+use one definition of the property.
 
 ---
 
@@ -72,10 +74,27 @@ python -m experiments.localisation_residue --table deeploc_ex_cy.tsv --maps maps
     - 5 draws with the same number of rounds on shuffled targets;
     - a **placebo** that deletes the *last* 30 residues' composition the same way.
 
+- **Steps 5–6: the intermediate property.** This is the same tier as hydrophobicity on
+  the solubility slides. It uses `h_max` and `h_len` from `nterminal.py` (region 40,
+  window 9), and the placebo is the same features read from the C-terminal end. For each:
+  - **decodable?** A ridge model predicts it from the pooled vector. Alpha is chosen by
+    grouped CV on train and scored as R² on P4.
+  - **used by the probe?** The cosine between the property's ridge direction and the probe
+    weight, against 20 shuffled-target fits.
+  - **deleted:** as in step 4, for `h_max`, `h_len` and both together. The probe is refit
+    and compared with shuffled targets and the C-terminal placebo. (Slide 20's analogue.)
+  - **hidden by matching:** the probe's EX vs CY pair AUROC over pairs whose property
+    differs by less than a caliper (0.05–2 SD), against all pairs. (Slide 16's analogue,
+    "matching on hydrophobicity costs 0.02–0.035".)
+
 ### Reading key (fixed before looking; please don't change it after seeing results)
 
 - **N-terminal cue present:** N-terminal enrichment > 1.5, its interval above 1, and above the C-terminal enrichment.
 - **Deletion matters:** after deleting the N-terminal directions, refit P4 AUROC is at least 0.02 below every shuffled draw and below the C-terminal placebo.
+- **Property decodable:** P4 R² of at least 0.3. Below that, the property's deletion isn't interpretable.
+- **Property used:** |cosine| above every shuffled-target fit.
+- **Property deletion matters:** the same rule as for composition deletion.
+- **Hiding matters:** at the 0.25 SD caliper, the matched-pair AUROC is at least 0.02 below the all-pairs AUROC, with its interval above 0, and the cost is larger than the placebo's.
 
 ### The solubility numbers to compare against
 
@@ -90,7 +109,9 @@ So for solubility, neither end carries more than its share of the soluble − in
 
 ### What to send back
 
-The output folder (TSVs, PNGs, `run.json`) and the printed log. Report the verification first, then the reading-key lines.
+The output folder and the printed log. Key files: `terminal_enrichment.tsv`, `positional_profile.png`,
+`nterminal_property.tsv`, `nterminal_property_deletion.tsv`, `nterminal_property_matching.tsv`
+and `run.json`. Report the verification first, then the reading-key lines.
 
 ---
 

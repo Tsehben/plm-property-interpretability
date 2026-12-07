@@ -17,8 +17,8 @@ def _write(tmp_path, n=240, d=24, seed=0):
         lab = int(i % 2)
         L = int(rng.integers(80, 160))
         seq = "".join(rng.choice(list(lr.AMINO), L))
-        if lab:                                    # positives: K-rich N-terminus, and the vectors there carry the cue
-            seq = "K" * 15 + seq[15:]
+        if lab:                                    # positives: a hydrophobic h-region, and the vectors there carry the cue
+            seq = "MK" + "LLIVLAFLL" + seq[11:]
         H = rng.normal(size=(L, d))
         if lab:
             H[:30] += 3 * cue
@@ -51,3 +51,20 @@ def test_end_to_end_on_synthetic_maps(tmp_path):
     assert enr.enrichment["N"] > 1.5 > enr.enrichment["C"]
     assert (out / "nterminal_deletion.tsv").exists() and (out / "pairs.tsv").exists()
     assert (out / "positional_profile.png").exists()
+    feats = pd.read_csv(out / "nterminal_features.tsv", sep="\t")
+    assert feats.loc[feats.label == 1, "h_max_N"].mean() > feats.loc[feats.label == 0, "h_max_N"].mean() + 1
+    prop = pd.read_csv(out / "nterminal_property.tsv", sep="\t").set_index("property")
+    assert {"h_max", "h_len", "h_max+h_len"} <= set(prop.index)
+    match = pd.read_csv(out / "nterminal_property_matching.tsv", sep="\t")
+    assert set(match.caliper_sd.astype(str)) >= {"all", "0.25"}
+
+
+def test_caliper_auroc_all_pairs_matches_roc_auc():
+    from sklearn.metrics import roc_auc_score
+    rng = np.random.default_rng(3)
+    y = rng.integers(0, 2, 200)
+    s = y + rng.normal(size=200)
+    prop = rng.normal(size=200)
+    c = lr.caliper_auroc(s, y, prop, np.arange(200), n_boot=20).set_index("caliper_sd")
+    assert np.isclose(c.loc["all", "auroc"], roc_auc_score(y, s))
+    assert c.loc[0.05, "pairs"] < c.loc[2.0, "pairs"] < c.loc["all", "pairs"]

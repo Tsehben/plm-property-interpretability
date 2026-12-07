@@ -34,6 +34,20 @@ STEP 4  direction deletion. Target: the 20 amino-acid fractions of the first K
         the same number of rounds on the targets shuffled across proteins (5
         draws), and the placebo: the LAST K residues' composition, deleted the
         same way.
+STEP 5  the intermediate property, like hydrophobicity for solubility, from
+        experiments/nterminal.py (unchanged): h_max = highest mean Kyte-Doolittle
+        over a 9-residue window in the first 40 residues; h_len = longest
+        hydrophobic run there. Placebo: the same features read from the
+        C-terminal end. For h_max and h_len separately:
+          decodable?   ridge from the standardised pooled vector, alpha by
+                       grouped CV on train, R^2 on eval
+          used?        cosine of the ridge direction with the probe weight,
+                       against 20 shuffled-target ridge fits
+        and deletion as in step 4 for h_max, h_len and both together (probe
+        refit; shuffled targets with the same rounds; C-terminal placebo).
+STEP 6  hiding the property: label-1 vs label-0 pair AUROC of the probe over
+        pairs whose property differs by less than a caliper (0.05 to 2 SD),
+        against all pairs; the same for the placebo. Group bootstrap.
 
 Reading key, fixed before looking:
     N-terminal cue present   N-terminal enrichment > 1.5 with its interval
@@ -41,6 +55,13 @@ Reading key, fixed before looking:
     deletion matters         refit eval AUROC after deleting the N-terminal
                              directions at least 0.02 below every shuffled
                              draw AND below the C-terminal placebo
+    property decodable       eval R^2 >= 0.3 (otherwise its deletion is not
+                             interpretable)
+    property used            |cosine| above every shuffled-target fit
+    property deletion        as for "deletion matters", with the property
+    hiding matters           at the 0.25 SD caliper, all-pairs AUROC minus
+                             matched AUROC >= 0.02 with its interval above 0,
+                             and larger than the placebo's
 CAVEAT: H[r] is contextualised by the whole sequence: a high c[r] means the
 representation at r points along the probe direction, not that the residue
 itself causes the label.
@@ -61,6 +82,8 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from experiments import combination_deletion as cd
+from experiments import nterminal
+from experiments import probe_directions as pdir
 from experiments.property_erasure import project_out
 from experiments import residue_attribution as ra
 from nesg import plotting, probes
@@ -91,6 +114,64 @@ def load_inputs(table_path, maps_dir):
 def composition(seq, k, end="N"):
     part = seq[:k] if end == "N" else seq[-k:]
     return np.array([part.count(a) for a in AMINO], float) / max(len(part), 1)
+
+
+def delete_and_refit(Zt, Ze, yt, ye, target, placebo, check, C, alpha, n_shuffled, rng):
+    """Iterative deletion of `target` (rule-stopped), placebo and shuffled controls with the same rounds."""
+    target, placebo = target.reshape(len(Zt), -1), placebo.reshape(len(Zt), -1)
+    keep, keep_p = target.std(0) > 0, placebo.std(0) > 0
+
+    def refit_after(V):
+        e = probes.fit_probe(project_out(Zt, V), yt, C=C)
+        return float(roc_auc_score(ye, e.decision_function(project_out(Ze, V))))
+
+    V, rounds, _, stopped = cd.iterative_delete(Zt, target[:, keep], alpha, check=check)
+    rows = [{"kind": "target", "draw": 0, "rounds": rounds, "directions": len(V), "stopped_by_rule": stopped,
+             "eval_auroc_refit": refit_after(V)}]
+    Vp, *_ = cd.iterative_delete(Zt, placebo[:, keep_p], alpha, rounds=rounds)
+    rows.append({"kind": "placebo", "draw": 0, "rounds": rounds, "directions": len(Vp), "eval_auroc_refit": refit_after(Vp)})
+    for d in range(n_shuffled):
+        Vs, *_ = cd.iterative_delete(Zt, target[rng.permutation(len(Zt))][:, keep], alpha, rounds=rounds)
+        rows.append({"kind": "shuffled", "draw": d, "rounds": rounds, "directions": len(Vs), "eval_auroc_refit": refit_after(Vs)})
+    if len(V) > Zt.shape[1] // 4:
+        print(f"WARNING: {len(V)} of {Zt.shape[1]} directions deleted; the deletion is no longer targeted")
+    return pd.DataFrame(rows)
+
+
+def deletion_matters(table):
+    real = float(table.loc[table.kind == "target", "eval_auroc_refit"].iloc[0])
+    ctrl = table.loc[table.kind == "shuffled", "eval_auroc_refit"]
+    plac = float(table.loc[table.kind == "placebo", "eval_auroc_refit"].iloc[0])
+    return bool(real <= ctrl.min() - 0.02 and real < plac), real, float(ctrl.min()), plac
+
+
+def caliper_auroc(scores, labels, prop, groups, calipers=(0.05, 0.1, 0.25, 0.5, 1.0, 2.0), n_boot=500, seed=0):
+    """Pair AUROC over label-1 x label-0 pairs with |prop difference| < caliper * SD, and over all pairs."""
+    scores, labels, prop, groups = map(np.asarray, (scores, labels, prop, groups))
+    pos, neg = labels == 1, labels == 0
+    win = (scores[pos][:, None] > scores[neg][None, :]).astype(np.float32) + \
+          0.5 * (scores[pos][:, None] == scores[neg][None, :])
+    gap = np.abs(prop[pos][:, None] - prop[neg][None, :])
+    sd = prop.std()
+    masks = {"all": np.ones_like(win)}
+    masks.update({c: (gap < c * sd).astype(np.float32) for c in calipers})
+    codes, uniq = pd.factorize(groups)
+    rng = np.random.default_rng(seed)
+    draws = [np.bincount(rng.integers(0, len(uniq), len(uniq)), minlength=len(uniq))[codes] for _ in range(n_boot)]
+
+    def auc(m, w):
+        wp, wn = w[pos], w[neg]
+        den = wp @ m @ wn
+        return float(wp @ (m * win) @ wn / den) if den > 0 else np.nan
+
+    rows = []
+    ones = np.ones(len(scores))
+    for c, m in masks.items():
+        est = auc(m, ones)
+        diff = [auc(masks["all"], w) - auc(m, w) for w in draws]
+        rows.append({"caliper_sd": c, "pairs": int(m.sum()), "auroc": est, "cost": auc(masks["all"], ones) - est,
+                     "cost_ci_low": float(np.nanquantile(diff, 0.025)), "cost_ci_high": float(np.nanquantile(diff, 0.975))})
+    return pd.DataFrame(rows)
 
 
 def group_folds(groups, n=5, seed=0):
@@ -191,7 +272,8 @@ def main(argv=None) -> None:
     p.add_argument("--maps", required=True)
     p.add_argument("--C", type=float, required=True)
     p.add_argument("--out", required=True)
-    p.add_argument("--k", type=int, default=30, help="terminal window (residues)")
+    p.add_argument("--k", type=int, default=30, help="terminal window for the enrichment and composition (residues)")
+    p.add_argument("--region", type=int, default=40, help="N-terminal region for h_max / h_len (nterminal.py default)")
     p.add_argument("--n-shuffled", type=int, default=5)
     p.add_argument("--ridge-alpha", type=float, default=100.0)
     p.add_argument("--seed", type=int, default=0)
@@ -267,48 +349,98 @@ def main(argv=None) -> None:
     Z = (X - X[train].mean(0)) / (X[train].std(0) + 1e-8)
     folds = group_folds(t.group.to_numpy()[train], seed=args.seed)
     Zt, Ze, yt = Z[train], Z[ev], y[train]
-    target = {end: np.stack([composition(s, args.k, end) for s in t.sequence.to_numpy()[train]]) for end in ("N", "C")}
-    base = float(roc_auc_score(y[ev], probes.fit_probe(Zt, yt, C=args.C).decision_function(Ze)))
-    rows = []
-
-    def refit_after(V):
-        e = probes.fit_probe(project_out(Zt, V), yt, C=args.C)
-        return float(roc_auc_score(y[ev], e.decision_function(project_out(Ze, V))))
-
-    keep = target["N"].std(0) > 0
-    V, rounds, hist, stopped = cd.iterative_delete(Zt, target["N"][:, keep], args.ridge_alpha, check=folds == 0)
-    rows.append({"kind": "N-terminal", "draw": 0, "rounds": rounds, "directions": len(V), "stopped_by_rule": stopped,
-                 "eval_auroc_refit": refit_after(V)})
-    keep_c = target["C"].std(0) > 0
-    Vc, *_ = cd.iterative_delete(Zt, target["C"][:, keep_c], args.ridge_alpha, rounds=rounds)
-    rows.append({"kind": "C-terminal placebo", "draw": 0, "rounds": rounds, "directions": len(Vc),
-                 "eval_auroc_refit": refit_after(Vc)})
     rng = np.random.default_rng(args.seed)
-    for d in range(args.n_shuffled):
-        Vs, *_ = cd.iterative_delete(Zt, target["N"][rng.permutation(len(Zt))][:, keep], args.ridge_alpha, rounds=rounds)
-        rows.append({"kind": "shuffled", "draw": d, "rounds": rounds, "directions": len(Vs), "eval_auroc_refit": refit_after(Vs)})
-    dele = pd.DataFrame(rows)
-    if len(V) > Z.shape[1] // 4:
-        print(f"WARNING: {len(V)} of {Z.shape[1]} directions deleted; the deletion is no longer targeted")
+    seq_t = t.sequence.to_numpy()[train]
+    comp = {end: np.stack([composition(q, args.k, end) for q in seq_t]) for end in ("N", "C")}
+    base = float(roc_auc_score(y[ev], probes.fit_probe(Zt, yt, C=args.C).decision_function(Ze)))
+    dele = delete_and_refit(Zt, Ze, yt, y[ev], comp["N"], comp["C"], folds == 0, args.C, args.ridge_alpha,
+                            args.n_shuffled, rng)
+    dele["kind"] = dele.kind.map({"target": "N-terminal", "placebo": "C-terminal placebo", "shuffled": "shuffled"})
     dele.to_csv(out / "nterminal_deletion.tsv", sep="\t", index=False)
     deletion_figure(dele, base, out)
-    print(f"\nSTEP 4 deletion (eval AUROC, probe refit; no deletion {base:.4f})")
+    print(f"\nSTEP 4 composition deletion (eval AUROC, probe refit; no deletion {base:.4f})")
     print(dele.round(4).to_string(index=False))
+
+    # STEP 5: the intermediate property (experiments/nterminal.py: h_max, h_len)
+    def feats(q, end):
+        part = q if end == "N" else q[::-1]          # C-terminal placebo: the same features read from the other end
+        return nterminal.nterminal_features(part, region=args.region)
+    props = {}
+    for name in ("h_max", "h_len"):
+        props[name] = {end: np.array([feats(q, end)[name] for q in t.sequence], float) for end in ("N", "C")}
+    pd.DataFrame({"id": t.id, "label": y, "split": t.split,
+                  **{f"{n}_{e}": props[n][e] for n in props for e in ("N", "C")}}).to_csv(
+        out / "nterminal_features.tsv", sep="\t", index=False)
+    w_sol = probes.fit_probe(Zt, yt, C=args.C)[-1].coef_[0]
+    scores = probes.fit_probe(Zt, yt, C=args.C).decision_function(Ze)
+    prop_rows, prop_dels, hide = [], [], []
+    for name, v in list(props.items()) + [("h_max+h_len", {e: np.stack([props["h_max"][e], props["h_len"][e]], 1)
+                                                              for e in ("N", "C")})]:
+        vN, vC = v["N"], v["C"]
+        row = {"property": name, "mean_label1": float(np.mean(vN[y == 1], 0).mean()),
+               "mean_label0": float(np.mean(vN[y == 0], 0).mean())}
+        if vN.ndim == 1:
+            alpha, cv = pdir.ridge_cv(Zt, vN[train], folds)
+            A = pdir.ridge_operator(Zt, alpha)
+            w_p = A @ (vN[train] - vN[train].mean())
+            pred = (Ze - Zt.mean(0)) @ w_p + vN[train].mean()
+            row["eval_r2"] = float(1 - ((vN[ev] - pred) ** 2).sum() / ((vN[ev] - vN[ev].mean()) ** 2).sum())
+            row["cosine"] = pdir.cosine(w_sol, w_p)
+            row["shuffled_abs_cosine_max"] = max(abs(pdir.cosine(w_sol, A @ (q - q.mean())))
+                                                 for q in (rng.permutation(vN[train]) for _ in range(20)))
+            for pname, pv in ((name, vN[ev]), (f"{name} placebo (C-terminal)", vC[ev])):
+                c = caliper_auroc(scores, y[ev], pv, t.group.to_numpy()[ev], seed=args.seed)
+                c.insert(0, "property", pname)
+                hide.append(c)
+        d = delete_and_refit(Zt, Ze, yt, y[ev], vN[train], vC[train], folds == 0, args.C, args.ridge_alpha,
+                             args.n_shuffled, rng)
+        d.insert(0, "property", name)
+        prop_dels.append(d)
+        prop_rows.append(row)
+    prop_tab, prop_del, hide = pd.DataFrame(prop_rows), pd.concat(prop_dels), pd.concat(hide)
+    prop_tab.to_csv(out / "nterminal_property.tsv", sep="\t", index=False)
+    prop_del.to_csv(out / "nterminal_property_deletion.tsv", sep="\t", index=False)
+    hide.to_csv(out / "nterminal_property_matching.tsv", sep="\t", index=False)
+    print(f"\nSTEP 5 intermediate property (experiments/nterminal.py, region {args.region})")
+    print(prop_tab.round(3).to_string(index=False))
+    print(prop_del.round(4).to_string(index=False))
+    print("\nSTEP 6 matching: pair AUROC over pairs within the caliper; cost = all pairs - matched")
+    print(hide.round(4).to_string(index=False))
 
     # reading key
     n = enr.set_index("end")
     cue = bool(n.enrichment.N > 1.5 and n.ci_low.N > 1 and n.enrichment.N > n.enrichment.C)
-    real = float(dele.loc[dele.kind == "N-terminal", "eval_auroc_refit"].iloc[0])
-    ctrl = dele.loc[dele.kind == "shuffled", "eval_auroc_refit"]
-    plac = float(dele.loc[dele.kind == "C-terminal placebo", "eval_auroc_refit"].iloc[0])
-    matters = bool(real <= ctrl.min() - 0.02 and real < plac)
+    matters, real, cmin, plac = deletion_matters(dele.replace({"N-terminal": "target", "C-terminal placebo": "placebo"}))
+    key_props = {}
+    for name in ("h_max", "h_len", "h_max+h_len"):
+        r = prop_tab.set_index("property").loc[name]
+        m, real_, cmin_, plac_ = deletion_matters(prop_del[prop_del.property == name])
+        entry = {"deletion_matters": m, "deleted": real_, "shuffled_min": cmin_, "placebo": plac_}
+        if name != "h_max+h_len":
+            at = lambda p: hide[(hide.property == p) & (hide.caliper_sd == 0.25)].iloc[0]
+            hn, hc = at(name), at(f"{name} placebo (C-terminal)")
+            entry.update(decodable=bool(r.eval_r2 >= 0.3), eval_r2=float(r.eval_r2), cosine=float(r.cosine),
+                         used=bool(abs(r.cosine) > r.shuffled_abs_cosine_max),
+                         hiding_matters=bool(hn.cost >= 0.02 and hn.cost_ci_low > 0 and hn.cost > hc.cost),
+                         hiding_cost=float(hn.cost), hiding_ci=[float(hn.cost_ci_low), float(hn.cost_ci_high)],
+                         placebo_hiding_cost=float(hc.cost))
+        key_props[name] = entry
     print("\nREADING KEY (fixed before looking)")
     print(f"  N-terminal cue present: {cue} (enrichment {n.enrichment.N:.2f} [{n.ci_low.N:.2f}, {n.ci_high.N:.2f}], "
           f"C-terminal {n.enrichment.C:.2f})")
-    print(f"  deletion matters: {matters} (N-terminal {real:.4f}, shuffled min {ctrl.min():.4f}, placebo {plac:.4f})")
+    print(f"  composition deletion matters: {matters} (N-terminal {real:.4f}, shuffled min {cmin:.4f}, placebo {plac:.4f})")
+    for name, e in key_props.items():
+        if "decodable" in e:
+            print(f"  {name}: decodable {e['decodable']} (eval R^2 {e['eval_r2']:.3f}); used {e['used']} "
+                  f"(cosine {e['cosine']:+.3f}); hiding matters {e['hiding_matters']} (cost at 0.25 SD "
+                  f"{e['hiding_cost']:+.4f} [{e['hiding_ci'][0]:+.4f}, {e['hiding_ci'][1]:+.4f}], placebo "
+                  f"{e['placebo_hiding_cost']:+.4f})")
+        print(f"  {name}: deletion matters {e['deletion_matters']} (deleted {e['deleted']:.4f}, shuffled min "
+              f"{e['shuffled_min']:.4f}, placebo {e['placebo']:.4f})"
+              + ("" if e.get("decodable", True) else "  [not interpretable: property not decodable]"))
     print("\nCAVEAT:", CAVEAT)
     (out / "run.json").write_text(json.dumps({"experiment": "localisation_residue", **vars(args),
-                                              "nterminal_cue": cue, "deletion_matters": matters,
+                                              "nterminal_cue": cue, "deletion_matters": matters, "intermediate_property": key_props,
                                               "eval_auroc": base, "caveat": CAVEAT}, indent=2, default=str))
     print("written to", out)
 
