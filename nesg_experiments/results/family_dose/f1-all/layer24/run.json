@@ -1,0 +1,66 @@
+{
+  "written": "2026-12-07T00:11:23",
+  "settings": {
+    "experiment": "family_dose",
+    "n": [
+      2,
+      10,
+      25,
+      50,
+      100,
+      200,
+      500,
+      1000
+    ],
+    "ranking": "f1-all",
+    "summarise": false,
+    "norm_floor": 0.1,
+    "control_floor": 0.9,
+    "max_overlap": 0.5,
+    "pfam": "raw",
+    "normalisation": "reference",
+    "probe_c": 0.003,
+    "base": "reconstruction",
+    "n_draws": 100,
+    "min_f1": 0.7,
+    "fdr": 0.05,
+    "n_perm": 100,
+    "seed": 1031,
+    "workers": 4,
+    "map_revision": "52f597b21344bbcc37d9b61b054b11ca78c1bfa2",
+    "n_source": "command line",
+    "control": "norm",
+    "layer": 24,
+    "anchor_rule": [
+      1,
+      10
+    ],
+    "coverage_floor": 0.5,
+    "claim": "the most family-associated features by held-out F1, no threshold (not family detectors)",
+    "chosen_n": 2,
+    "report_n": 2,
+    "report_control": "norm",
+    "readable": false,
+    "n_reason": "largest N whose random controls (conditional and global) keep >= 90% of the base family AP and whose global random set overlaps the family set by <= 50%; readable if the conditional ablation removes >= 10% of the pooled-vector norm, norm-matched controls: N=2, removing 7.7% of the norm (below the floor, not readable)",
+    "selection_split": "train",
+    "readout_split": "validation"
+  },
+  "code_digest": "14ef626abcce7588a0f2a0ec5b344de041ea9c9ab072705142d972f8d4b5c18a",
+  "hf_dataset": {
+    "repo": "PLM-Interp/nesg-esm2-layerwise",
+    "revision": "52f597b21344bbcc37d9b61b054b11ca78c1bfa2"
+  },
+  "sae": {
+    "repo": "liambai/InterProt-ESM2-SAEs",
+    "revision": "3ded2e51641df84d6b89f25430874e3a8eb42c24"
+  },
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "torch": "2.15.0",
+    "safetensors": "0.8.0",
+    "huggingface_hub": "2.5.0"
+  }
+}

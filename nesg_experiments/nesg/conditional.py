@@ -105,14 +105,17 @@ def draw_matched(per_protein: list, pool: np.ndarray, rng, bins: dict | None = N
     return drawn
 
 
-def draw_norm_matched(layer, per_protein: list, pool: np.ndarray, rng) -> list:
+def draw_norm_matched(layer, per_protein: list, pool: np.ndarray, rng, tolerance: float = 0.05) -> list:
     """Per protein, random features that remove as much of THAT protein's vector as its own set does.
 
     Features are taken in random order from those in `pool` that are active in
-    the protein (a silent feature removes nothing) and added until the removed
-    vector is at least as long as the one the protein's own set removes. The
-    random set's size therefore varies; only the amount removed is matched. If
-    every active feature together falls short, all of them are returned.
+    the protein (a silent feature removes nothing). A feature is added unless
+    it would push the removed vector more than `tolerance` past the target
+    (the length of what the protein's own set removes); drawing stops once the
+    target is reached. Without the skip, one large always-on feature landing
+    last overshoots the target by half on real data. The random set's size
+    varies; only the amount removed is matched. If the active features run out
+    first, the set falls short and the norm columns show it.
     """
     empty = np.array([], int)
     out = []
@@ -124,40 +127,57 @@ def draw_norm_matched(layer, per_protein: list, pool: np.ndarray, rng) -> list:
         order = rng.permutation(pool)
         order = order[layer.stats.S[i, order] != 0]
         delta = np.zeros(layer.w_dec.shape[1])
-        for k, j in enumerate(order, start=1):
-            delta += layer.stats.S[i, j] * layer.w_dec[j]
-            if np.linalg.norm(delta) >= target:
-                break
-        else:
-            k = len(order)
-        out.append(np.sort(order[:k]))
+        chosen = []
+        for j in order:
+            candidate = delta + layer.stats.S[i, j] * layer.w_dec[j]
+            if np.linalg.norm(candidate) <= target * (1 + tolerance):
+                delta = candidate
+                chosen.append(j)
+                if np.linalg.norm(delta) >= target:
+                    break
+        out.append(np.sort(np.asarray(chosen, int)))
     return out
 
 
-def draw_norm_matched_global(layer, feats, pool: np.ndarray, rng, rows) -> np.ndarray:
+def draw_norm_matched_global(layer, feats, pool: np.ndarray, rng, rows, tolerance: float = 0.05) -> np.ndarray:
     """One random feature set that removes, on average over `rows`, the same share of the vector as `feats`.
 
     For the global design, where every protein loses the same set. Features are
-    taken in random order from `pool`; the number taken is the smallest whose
-    mean removed share (|removed| / |vector|, averaged over `rows`) reaches that
-    of `feats`, found by bisection.
+    taken in random order from `pool`: first the longest prefix that stays below
+    the target (found by bisection), then one at a time, skipping any feature
+    that would overshoot the target by more than `tolerance`, until the mean
+    removed share (|removed| / |vector| over `rows`) reaches that of `feats`.
     """
     rows = np.flatnonzero(rows)
     S, size = layer.stats.S[rows], np.linalg.norm(layer.base[rows], axis=1)
 
-    def share(chosen):
-        return float((np.linalg.norm(S[:, chosen] @ layer.w_dec[chosen], axis=1) / size).mean())
+    def share_of(delta):
+        return float((np.linalg.norm(delta, axis=1) / size).mean())
 
-    target = share(np.asarray(feats))
+    def removed(chosen):
+        return S[:, chosen] @ layer.w_dec[chosen]
+
+    target = share_of(removed(np.asarray(feats)))
     order = rng.permutation(pool)
-    low, high = 1, len(order)
+    low, high = 0, len(order)
     while low < high:
-        middle = (low + high) // 2
-        if share(order[:middle]) >= target:
-            high = middle
+        middle = (low + high + 1) // 2
+        if share_of(removed(order[:middle])) < target:
+            low = middle
         else:
-            low = middle + 1
-    return np.sort(order[:low])
+            high = middle - 1
+    chosen = list(order[:low])
+    delta = removed(order[:low])
+    current = share_of(delta)
+    for j in order[low:]:
+        if current >= target:
+            break
+        candidate = delta + S[:, j][:, None] * layer.w_dec[j][None, :]
+        value = share_of(candidate)
+        if value <= target * (1 + tolerance):
+            delta, current = candidate, value
+            chosen.append(j)
+    return np.sort(np.asarray(chosen, int))
 
 
 def matched_null(layer, per_protein: list, pool: np.ndarray, n_draws: int, rng,

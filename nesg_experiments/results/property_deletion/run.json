@@ -1,0 +1,43 @@
+{
+  "written": "2026-12-07T00:46:24",
+  "settings": {
+    "experiment": "property_deletion",
+    "layers": [
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32,
+      33
+    ],
+    "stop_r2": 0.05,
+    "max_rounds": 100,
+    "n_shuffled": 10,
+    "seed": 1031,
+    "jobs": 12,
+    "fit_split": "train",
+    "readout_split": "validation",
+    "stop_rule": "train-fold CV R^2"
+  },
+  "code_digest": "14ef626abcce7588a0f2a0ec5b344de041ea9c9ab072705142d972f8d4b5c18a",
+  "hf_dataset": {
+    "repo": "PLM-Interp/nesg-esm2-layerwise",
+    "revision": "52f597b21344bbcc37d9b61b054b11ca78c1bfa2"
+  },
+  "sae": {
+    "repo": "liambai/InterProt-ESM2-SAEs",
+    "revision": "3ded2e51641df84d6b89f25430874e3a8eb42c24"
+  },
+  "packages": {
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.16.1",
+    "torch": "2.12.0",
+    "safetensors": "0.8.0",
+    "huggingface_hub": "1.16.1"
+  }
+}
