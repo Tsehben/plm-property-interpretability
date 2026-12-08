@@ -1,0 +1,57 @@
+7556 proteins: 5190 train, 2366 eval (711 unseen-family); 2865 within-family label-discordant pairs overall; layers [4, 8, 12, 16, 20, 24, 28, 32, 33]
+  layer 4: C 0.001, eval AUROC 0.9879
+  layer 8: C 0.001, eval AUROC 0.9896
+  layer 12: C 0.01, eval AUROC 0.9867
+  layer 16: C 0.0001, eval AUROC 0.9884
+  layer 20: C 0.0001, eval AUROC 0.9855
+  layer 24: C 0.0001, eval AUROC 0.9868
+  layer 28: C 0.0001, eval AUROC 0.9874
+  layer 32: C 0.0001, eval AUROC 0.9891
+  layer 33: C 0.001, eval AUROC 0.9891
+
+1. AUROC by layer
+ layer      C  cv_auroc  all_eval  unseen_families
+     4 0.0010    0.9869    0.9879           0.9876
+     8 0.0010    0.9884    0.9896           0.9897
+    12 0.0100    0.9883    0.9867           0.9894
+    16 0.0001    0.9871    0.9884           0.9897
+    20 0.0001    0.9857    0.9855           0.9850
+    24 0.0001    0.9864    0.9868           0.9864
+    28 0.0001    0.9875    0.9874           0.9885
+    32 0.0001    0.9886    0.9891           0.9922
+    33 0.0010    0.9870    0.9891           0.9907
+
+2. property MAE / R^2 by layer
+target  c_small  h_len  h_max  log_length  n_charge
+layer                                              
+4         0.086  0.760  0.746       0.965     0.358
+8         0.064  0.716  0.696       0.956     0.202
+12        0.039  0.617  0.590       0.942     0.102
+16        0.031  0.595  0.550       0.917     0.098
+20        0.028  0.585  0.555       0.882     0.094
+24        0.027  0.605  0.560       0.872     0.094
+28        0.033  0.630  0.589       0.867     0.101
+32        0.050  0.639  0.618       0.919     0.113
+33        0.050  0.632  0.613       0.918     0.111
+
+3. within-family
+               population  layer  overall  eligible  within  n_proteins  n_eligible  n_pairs
+        All eval proteins      4   0.9879    0.8915  0.8728        2366         213      448
+Unseen-family eval subset      4   0.9876    0.8847  0.7727         711          58      154
+        All eval proteins      8   0.9896    0.8987  0.9018        2366         213      448
+Unseen-family eval subset      8   0.9897    0.8620  0.8636         711          58      154
+        All eval proteins     12   0.9867    0.8908  0.9062        2366         213      448
+Unseen-family eval subset     12   0.9894    0.8571  0.8961         711          58      154
+        All eval proteins     16   0.9884    0.8793  0.8616        2366         213      448
+Unseen-family eval subset     16   0.9897    0.8084  0.8117         711          58      154
+        All eval proteins     20   0.9855    0.8799  0.8415        2366         213      448
+Unseen-family eval subset     20   0.9850    0.8214  0.7532         711          58      154
+        All eval proteins     24   0.9868    0.8818  0.8326        2366         213      448
+Unseen-family eval subset     24   0.9864    0.8231  0.7597         711          58      154
+        All eval proteins     28   0.9874    0.8826  0.8371        2366         213      448
+Unseen-family eval subset     28   0.9885    0.8036  0.8052         711          58      154
+        All eval proteins     32   0.9891    0.8863  0.8661        2366         213      448
+Unseen-family eval subset     32   0.9922    0.8604  0.8766         711          58      154
+        All eval proteins     33   0.9891    0.9014  0.8839        2366         213      448
+Unseen-family eval subset     33   0.9907    0.9140  0.8831         711          58      154
+written to <scratch>/results/localisation_layers

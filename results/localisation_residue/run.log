@@ -1,0 +1,109 @@
+wrapper: NESG_PROJECT_ROOT = <scratch>/nesg-wt
+wrapper: load_inputs patched to mmap_mode="r" (float32 maps, identical values)
+wrapper: residue_attribution.columns patched for selenocysteine (U->C for the aligner only; match/mismatch still uses the true letters)
+wrapper: argv = --table <scratch>/deeploc_ex_cy.tsv --maps <scratch>/maps_L32 --C 1e-4 --out <scratch>/results/localisation_residue
+7556 proteins (5190 train, 2366 eval); eval AUROC 0.9891
+STEP 0 verified: largest difference 3.5e-08
+
+STEP 1 terminal enrichment (share of class score gap / share of residues; 1 = none)
+end  k  enrichment  ci_low  ci_high  gap_share  class_gap
+  N 30       2.031   1.767    2.141      0.215      4.099
+  C 30       1.519   1.218    1.634      0.161      4.099
+
+STEP 2 top / bottom 10% residues
+        in_patch  terminal
+group                     
+all        0.092     0.141
+bottom     0.038     0.156
+top        0.201     0.205
+aa         A     C     D     E    F     G     H     I     K     L     M     N     P     Q     R     S     T     V     W     Y
+group                                                                                                                        
+top     0.78  0.51 -2.01 -2.27  0.2  0.67 -0.07 -0.02 -0.45  0.81 -0.87 -0.54 -0.33 -0.82  0.16 -1.04  0.64  0.12  0.25 -0.05
+bottom -1.53  0.09  1.33  1.03 -0.0 -0.89 -0.30 -0.49 -0.28 -1.15  0.33  0.21 -0.24 -0.03 -0.74  0.86 -1.54 -0.38 -0.39 -0.06
+
+STEP 3 within-family pairs: 448 discordant, 14548 same-label
+arm
+discordant    1.030
+same-label    1.049
+WARNING: 640 of 1280 directions deleted; the deletion is no longer targeted
+
+STEP 4 composition deletion (eval AUROC, probe refit; no deletion 0.9891)
+              kind  draw  rounds  directions stopped_by_rule  eval_auroc_refit
+        N-terminal     0      32         640            True            0.7984
+C-terminal placebo     0      32         640             NaN            0.9364
+          shuffled     0      32         640             NaN            0.9759
+          shuffled     1      32         640             NaN            0.9810
+          shuffled     2      32         640             NaN            0.9783
+          shuffled     3      32         640             NaN            0.9809
+          shuffled     4      32         640             NaN            0.9805
+
+STEP 5 intermediate property (experiments/nterminal.py, region 40)
+   property  mean_label1  mean_label0  eval_r2  cosine  shuffled_abs_cosine_max
+      h_max        2.829        0.989    0.618   0.301                    0.012
+      h_len       11.762        3.199    0.639   0.339                    0.017
+h_max+h_len        7.295        2.094      NaN     NaN                      NaN
+   property     kind  draw  rounds  directions stopped_by_rule  eval_auroc_refit
+      h_max   target     0      59          59            True            0.6505
+      h_max  placebo     0      59          59             NaN            0.9745
+      h_max shuffled     0      59          59             NaN            0.9876
+      h_max shuffled     1      59          59             NaN            0.9895
+      h_max shuffled     2      59          59             NaN            0.9890
+      h_max shuffled     3      59          59             NaN            0.9875
+      h_max shuffled     4      59          59             NaN            0.9851
+      h_len   target     0      58          58            True            0.5872
+      h_len  placebo     0      58          58             NaN            0.9732
+      h_len shuffled     0      58          58             NaN            0.9893
+      h_len shuffled     1      58          58             NaN            0.9890
+      h_len shuffled     2      58          58             NaN            0.9791
+      h_len shuffled     3      58          58             NaN            0.9859
+      h_len shuffled     4      58          58             NaN            0.9890
+h_max+h_len   target     0      58         116            True            0.5582
+h_max+h_len  placebo     0      58         116             NaN            0.9621
+h_max+h_len shuffled     0      58         116             NaN            0.9877
+h_max+h_len shuffled     1      58         116             NaN            0.9762
+h_max+h_len shuffled     2      58         116             NaN            0.9826
+h_max+h_len shuffled     3      58         116             NaN            0.9845
+h_max+h_len shuffled     4      58         116             NaN            0.9884
+
+STEP 6 matching: pair AUROC over pairs within the caliper; cost = all pairs - matched
+                  property caliper_sd   pairs  auroc    cost  cost_ci_low  cost_ci_high
+                     h_max        all 1024945 0.9891  0.0000       0.0000        0.0000
+                     h_max       0.05    6255 0.9439  0.0452       0.0224        0.0817
+                     h_max        0.1   12897 0.9429  0.0461       0.0241        0.0825
+                     h_max       0.25   33576 0.9424  0.0467       0.0239        0.0810
+                     h_max        0.5   71829 0.9501  0.0389       0.0199        0.0663
+                     h_max        1.0  185051 0.9669  0.0222       0.0110        0.0367
+                     h_max        2.0  624306 0.9854  0.0037       0.0009        0.0065
+h_max placebo (C-terminal)        all 1024945 0.9891  0.0000       0.0000        0.0000
+h_max placebo (C-terminal)       0.05   31071 0.9923 -0.0032      -0.0068       -0.0005
+h_max placebo (C-terminal)        0.1   57842 0.9910 -0.0020      -0.0051        0.0011
+h_max placebo (C-terminal)       0.25  154455 0.9908 -0.0017      -0.0048        0.0012
+h_max placebo (C-terminal)        0.5  299368 0.9908 -0.0018      -0.0050        0.0013
+h_max placebo (C-terminal)        1.0  554023 0.9906 -0.0016      -0.0044        0.0009
+h_max placebo (C-terminal)        2.0  870150 0.9901 -0.0010      -0.0028        0.0004
+                     h_len        all 1024945 0.9891  0.0000       0.0000        0.0000
+                     h_len       0.05   17527 0.9633  0.0258       0.0084        0.0565
+                     h_len        0.1   17527 0.9633  0.0258       0.0084        0.0565
+                     h_len       0.25   52807 0.9621  0.0270       0.0094        0.0571
+                     h_len        0.5   89843 0.9645  0.0246       0.0088        0.0492
+                     h_len        1.0  181459 0.9710  0.0181       0.0066        0.0342
+                     h_len        2.0  590169 0.9870  0.0020      -0.0039        0.0065
+h_len placebo (C-terminal)        all 1024945 0.9891  0.0000       0.0000        0.0000
+h_len placebo (C-terminal)       0.05  135017 0.9900 -0.0009      -0.0028        0.0015
+h_len placebo (C-terminal)        0.1  135017 0.9900 -0.0009      -0.0028        0.0015
+h_len placebo (C-terminal)       0.25  135017 0.9900 -0.0009      -0.0028        0.0015
+h_len placebo (C-terminal)        0.5  381307 0.9898 -0.0008      -0.0026        0.0016
+h_len placebo (C-terminal)        1.0  582515 0.9897 -0.0006      -0.0023        0.0016
+h_len placebo (C-terminal)        2.0  905513 0.9897 -0.0006      -0.0017        0.0005
+
+READING KEY (fixed before looking)
+  N-terminal cue present: True (enrichment 2.03 [1.77, 2.14], C-terminal 1.52)
+  composition deletion matters: True (N-terminal 0.7984, shuffled min 0.9759, placebo 0.9364)
+  h_max: decodable True (eval R^2 0.618); used True (cosine +0.301); hiding matters True (cost at 0.25 SD +0.0467 [+0.0239, +0.0810], placebo -0.0017)
+  h_max: deletion matters True (deleted 0.6505, shuffled min 0.9851, placebo 0.9745)
+  h_len: decodable True (eval R^2 0.639); used True (cosine +0.339); hiding matters True (cost at 0.25 SD +0.0270 [+0.0094, +0.0571], placebo -0.0009)
+  h_len: deletion matters True (deleted 0.5872, shuffled min 0.9791, placebo 0.9732)
+  h_max+h_len: deletion matters True (deleted 0.5582, shuffled min 0.9762, placebo 0.9621)
+
+CAVEAT: c[r] = H[r]·w. H[r] is contextualised by the whole sequence: a high value means the representation at that position points along the probe direction, not that the residue itself causes the label.
+written to <scratch>/results/localisation_residue

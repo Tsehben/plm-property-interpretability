@@ -1,0 +1,22 @@
+property	kind	draw	rounds	directions	stopped_by_rule	eval_auroc_refit
+h_max	target	0	59	59	True	0.6504924654493655
+h_max	placebo	0	59	59		0.9744571659942729
+h_max	shuffled	0	59	59		0.9875525028172244
+h_max	shuffled	1	59	59		0.9895448048431867
+h_max	shuffled	2	59	59		0.9890335578982288
+h_max	shuffled	3	59	59		0.9875495758308982
+h_max	shuffled	4	59	59		0.9851172501939128
+h_len	target	0	58	58	True	0.587226631672919
+h_len	placebo	0	58	58		0.9732151481298996
+h_len	shuffled	0	58	58		0.9893018649781207
+h_len	shuffled	1	58	58		0.9889828234685765
+h_len	shuffled	2	58	58		0.9791091229285473
+h_len	shuffled	3	58	58		0.9858558264101975
+h_len	shuffled	4	58	58		0.9890169716423808
+h_max+h_len	target	0	58	116	True	0.5581860490075077
+h_max+h_len	placebo	0	58	116		0.9620906487665192
+h_max+h_len	shuffled	0	58	116		0.9876803145534638
+h_max+h_len	shuffled	1	58	116		0.9761996985204084
+h_max+h_len	shuffled	2	58	116		0.9826127255608837
+h_max+h_len	shuffled	3	58	116		0.9845162423349546
+h_max+h_len	shuffled	4	58	116		0.9883886452443791

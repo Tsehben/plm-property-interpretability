@@ -1,0 +1,8 @@
+kind	draw	rounds	directions	stopped_by_rule	eval_auroc_refit
+N-terminal	0	32	640	True	0.7983891818585389
+C-terminal placebo	0	32	640		0.9363965871339436
+shuffled	0	32	640		0.9758884623077335
+shuffled	1	32	640		0.9810341042690096
+shuffled	2	32	640		0.9783149339720668
+shuffled	3	32	640		0.9809267814370528
+shuffled	4	32	640		0.9804682202459644

@@ -1,0 +1,22 @@
+{
+  "experiment": "localisation_layers",
+  "table": "<scratch>/deeploc_ex_cy_layers.tsv",
+  "embeddings": "<scratch>/pooled_9layers.npz",
+  "out": "<scratch>/results/localisation_layers",
+  "layers": [
+    4,
+    8,
+    12,
+    16,
+    20,
+    24,
+    28,
+    32,
+    33
+  ],
+  "seed": 0,
+  "n_train": 5190,
+  "n_eval": 2366,
+  "n_unseen": 711,
+  "n_pairs": 2865
+}
