@@ -1,0 +1,7 @@
+property	kind	draw	rounds	directions	stopped_by_rule	eval_auroc_refit	family_held_out_r2_after	code_warning_round	guardrail_round	family_source
+family	target	0	1	101	True	0.9894089375337783	-0.004599816007373025			fold-group
+family	shuffled	0	1	101		0.9894322393745486				fold-group
+family	shuffled	1	1	101		0.9894397560973776				fold-group
+family	shuffled	2	1	101		0.9894540378707529				fold-group
+family	shuffled	3	1	101		0.989437501080529				fold-group
+family	shuffled	4	1	101		0.9894412594419435				fold-group

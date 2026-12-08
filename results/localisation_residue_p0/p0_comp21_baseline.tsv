@@ -1,0 +1,4 @@
+arm	n_features	C	train_cv_auroc	p0_auroc	esm_l32_p0_auroc	esm_minus_this	uses_esm_features	fitted_on
+composition + length	21	10.0	0.849807	0.833226	0.989444	0.156218	False	train (P1+P2, n=5190) only
+composition alone	20	0.01	0.801315	0.838517	0.989444	0.150928	False	train (P1+P2, n=5190) only
+length alone	1	0.0001	0.760469	0.702344	0.989444	0.2871	False	train (P1+P2, n=5190) only

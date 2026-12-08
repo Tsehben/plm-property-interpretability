@@ -1,0 +1,58 @@
+{
+  "experiment": "localisation_residue",
+  "table": "deeploc_ex_cy_p0.tsv",
+  "maps": "maps_L32_p0",
+  "C": 0.0001,
+  "out": "results/localisation_residue_P0",
+  "k": 30,
+  "region": 40,
+  "n_shuffled": 5,
+  "ridge_alpha": 100.0,
+  "seed": 0,
+  "nterminal_cue": true,
+  "deletion_matters": true,
+  "intermediate_property": {
+    "h_max": {
+      "deletion_matters": true,
+      "deleted": 0.65270936516014,
+      "shuffled_min": 0.9872779466117244,
+      "placebo": 0.9757525554978439,
+      "decodable": true,
+      "eval_r2": 0.6056789549730368,
+      "cosine": 0.30117162049024376,
+      "used": true,
+      "hiding_matters": true,
+      "hiding_cost": 0.055706355209624636,
+      "hiding_ci": [
+        0.03208075953767006,
+        0.08830800340306491
+      ],
+      "placebo_hiding_cost": -0.0007941865802693071
+    },
+    "h_len": {
+      "deletion_matters": true,
+      "deleted": 0.5758629009889752,
+      "shuffled_min": 0.9808872288624116,
+      "placebo": 0.974776133202342,
+      "decodable": true,
+      "eval_r2": 0.6439703304373472,
+      "cosine": 0.33851939114843776,
+      "used": true,
+      "hiding_matters": true,
+      "hiding_cost": 0.041142863800441076,
+      "hiding_ci": [
+        0.023038792524432614,
+        0.06436796066667586
+      ],
+      "placebo_hiding_cost": -0.0008210258255165748
+    },
+    "h_max+h_len": {
+      "deletion_matters": true,
+      "deleted": 0.5498836035469912,
+      "shuffled_min": 0.9726083103384254,
+      "placebo": 0.9666753610094055
+    }
+  },
+  "eval_auroc": 0.9894442661310751,
+  "caveat": "c[r] = H[r]\u00b7w. H[r] is contextualised by the whole sequence: a high value means the representation at that position points along the probe direction, not that the residue itself causes the label."
+}

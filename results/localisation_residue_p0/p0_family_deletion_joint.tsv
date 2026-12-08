@@ -1,0 +1,7 @@
+property	kind	draw	rounds	directions	stopped_by_rule	eval_auroc_refit	family_held_out_r2_after	code_warning_round	guardrail_round	family_source
+family	target	0	7	714	False	0.9884994140714554	0.08436055626268746	4	7	joint
+family	shuffled	0	7	714		0.9886219366535699				joint
+family	shuffled	1	7	714		0.9894442661310752				joint
+family	shuffled	2	7	714		0.9889586858363143				joint
+family	shuffled	3	7	714		0.9889338806509782				joint
+family	shuffled	4	7	714		0.9893623338522377				joint

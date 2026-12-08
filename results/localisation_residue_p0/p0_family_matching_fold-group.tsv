@@ -1,0 +1,3 @@
+property	caliper_sd	pairs	auroc	cost	cost_ci_low	cost_ci_high	n_proteins_in_eligible_pairs	n_families_both_labels	family_source
+family (30% cluster)	all	1330367	0.9894442661310751	0.0	0.0	0.0	57	11	fold-group
+family (30% cluster)	exact	55	0.6545454545454545	0.3348988115856205	0.021462452321533758	0.5219172958186502	57	11	fold-group
