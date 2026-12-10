@@ -1,6 +1,6 @@
 \section{Problem Formulation and Significance}
 
-Protein language models are trained on one task. ESM-2 sees a protein sequence
+Protein language models are trained to predict amino acids. ESM-2 sees a protein sequence
 with some amino acids hidden and learns to predict the missing residues from the
 surrounding context \citep{lin2023esm2}. It is never shown a crystal structure, a
 solubility assay or a localisation annotation. Yet representations learned this
@@ -11,11 +11,10 @@ coli} \citep{thumuluri2022netsolp}, and the effects of point mutations without a
 assay supervision \citep{meier2021esm1v}. Something about predicting the next
 amino acid forces the model to represent biology it was never taught.
 
-A large literature demonstrates \emph{that} this works. Very little of it asks
-\emph{why}. Papers report benchmark scores and move on; the question of what
-biological information the model is actually reading when it makes a prediction
-is generally left open. This project takes up that question for two concrete
-functions.
+Most of the prediction literature establishes that a model performs well. Our
+question is how it does so, which has received far less attention. There is some limited
+work on how PLMs arrive at their predictions \todo{Ebenezer: cite the two or three
+most relevant here, one clause each; the full treatment goes in Section~2.}
 
 Biological function is not written at a single scale, so a model could be reading
 at any of three levels (Figure~\ref{fig:scales}). At the amino acid

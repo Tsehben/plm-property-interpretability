@@ -2,10 +2,10 @@
 \noindent
 ESM-2 is trained only to fill in masked amino acids, yet a linear probe on its
 frozen representations predicts protein solubility and subcellular localisation
-well above a composition baseline. We ask what that probe is reading. On two
-contrasting benchmarks, NESG solubility, where the relevant biophysics is spread
-over the whole chain, and DeepLoc extracellular-versus-cytoplasmic localisation,
-where one N-terminal motif dominates, we locate the signal along the sequence, hide candidate cues by matching proteins on them, and delete the
+well above a composition baseline. We ask what that probe is reading. We study two functions that biology determines differently: solubility, a compound
+property built from aggregation propensity, hydrophobicity, charge and chain
+length, and extracellular-versus-cytoplasmic localisation, which is largely set by
+a discrete sorting signal. On both we locate the signal along the sequence, hide candidate cues by matching proteins on them, and delete the
 directions that encode them from the representation. Each intervention is paired
 with a size-matched null, which turns out to absorb between a third and all of
 the apparent effect. Localisation is explained: deleting the 59 directions that

@@ -1,8 +1,8 @@
 \section{Related Work and Positioning}
 
-Four lines of work bear on our question. They establish that protein language
-models encode usable biological information, and that linear probes can recover
-it, but none asks which cue a given probe is using.
+Three lines of work bear on our question: what masked language modelling
+produces, what downstream systems read off it, and what is known about how a PLM
+reaches a prediction.
 
 \paragraph{Masked language modelling learns biology it was not taught.} ESM-2 is
 a 650M-parameter transformer with 33 layers and 1{,}280 dimensions per residue,
@@ -21,10 +21,15 @@ embeddings \citep{thumuluri2022netsolp}. ESM-1v scores the effects of mutations
 zero-shot, with no assay data at all \citep{meier2021esm1v}. Each establishes that
 the information is accessible; each reports how well its system scores.
 
-\paragraph{Linear probing turns accessibility into a measurement.} We restrict the readout to a linear boundary on purpose. A linear classifier cannot synthesise biology the representation does not already contain,
-so its accuracy is a lower bound on what is linearly present. We use that
-property throughout, both to measure and, because a linearly readable concept is
-a direction in the embedding space, to intervene.
+\paragraph{Mechanistic interpretability of protein language models.}
+\todo{Ebenezer: this paragraph is yours. Find the work that asks how a PLM
+reaches a prediction rather than how well it scores, and for each one say what it
+did, what it found, and how it bears on our question. Places to look: analyses of
+attention heads and what they recover; sparse autoencoder work that decomposes ESM
+activations into interpretable features; probing studies that test whether a
+property is encoded rather than only whether it is predictable; and any work that
+edits or ablates a representation and measures the effect. Add the references to
+the bibliography in main.tex.}
 
 \paragraph{The gap.} None of this work isolates the cue. A system that reports
 0.99 AUROC on localisation has not said whether it found the signal peptide,
