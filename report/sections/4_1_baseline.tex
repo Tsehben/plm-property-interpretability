@@ -1,0 +1,22 @@
+\subsection{Frozen Probe Results as Baseline}
+
+We compare the probe against a baseline that fits the same classifier to the
+twenty amino acid frequencies plus sequence length. This baseline already beats
+chance on both tasks, at
+0.724 AUROC on solubility ($n = 710$) and 0.833 on
+localisation ($n = 2{,}712$). The frozen ESM-2 probe reaches 0.822 and
+0.989 on the same proteins, $+0.098$ and $+0.156$ above those baselines
+(Figure~\ref{fig:baseline}). There is therefore something above amino-acid-scale
+signal to explain in both cases, and the rest of this section asks what it is.
+The gap is also the quantity every intervention below is measured against: an
+ablation that costs $0.04$ AUROC has removed roughly 40\% of what ESM-2 adds over
+counting amino acids on solubility, and 25\% of what it adds on localisation.
+
+\begin{figure*}[t]
+    \centering
+    \reportfig{fig4_baseline_auroc}
+    \caption{Held-out AUROC for the frozen mean-pooled ESM-2 probe against the
+    composition and length baseline, on NESG solubility ($n = 710$) and DeepLoc
+    2.0 localisation ($n = 2{,}712$).}
+    \label{fig:baseline}
+\end{figure*}

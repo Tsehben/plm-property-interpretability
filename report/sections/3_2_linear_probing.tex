@@ -1,0 +1,25 @@
+\subsection{Linear Probing}
+
+The main tool for assessing ESM-2 on functional property prediction is the
+linear probe. ESM-2 is frozen, and we record the activation patterns it produces
+for each protein sequence in our datasets. For ESM-2, a sequence of $L$ residues
+produces an $L \times 1{,}280$ activation matrix at each layer. At a given layer,
+we mean-pool the activations along the length dimension to yield a single vector
+$\mathbf{h} \in \mathbb{R}^{1280}$ per protein. Each of the 1{,}280 dimensions is
+centred and scaled using the training proteins only. We apply the same centring
+and scaling to every probe in this paper, so that their weight vectors can be
+compared and projected out of the same vectors in Sections~3.4 and~3.5. We then fit an L2-regularised logistic regression, $z =
+\mathbf{w}^\top\mathbf{h} + b$, $p = \sigma(z)$, on these vectors
+(Figure~\ref{fig:probe}), with the regularisation strength chosen by
+cross-validation on five homology-separated training folds. We report AUROC, the
+probability that the probe scores a randomly chosen positive protein above a
+randomly chosen negative one; 0.5 is chance.
+
+\begin{figure*}[t]
+    \centering
+    \reportfig{fig3_linear_probe_pipeline}
+    \caption{The probing pipeline. Frozen ESM-2 residue representations ($L
+    \times 1{,}280$) are mean-pooled to one protein vector, scored by logistic
+    regression, and evaluated by AUROC.}
+    \label{fig:probe}
+\end{figure*}

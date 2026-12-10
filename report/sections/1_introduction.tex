@@ -1,0 +1,86 @@
+\section{Problem Formulation and Significance}
+
+Protein language models are trained on one task. ESM-2 sees a protein sequence
+with some amino acids hidden and learns to predict the missing residues from the
+surrounding context \citep{lin2023esm2}. It is never shown a crystal structure, a
+solubility assay or a localisation annotation. Yet representations learned this
+way support accurate prediction of exactly those things: atomic-resolution
+folding without an alignment step \citep{lin2023esm2}, subcellular localisation
+across ten compartments \citep{thumuluri2022deeploc}, solubility in \textit{E.
+coli} \citep{thumuluri2022netsolp}, and the effects of point mutations without any
+assay supervision \citep{meier2021esm1v}. Something about predicting the next
+amino acid forces the model to represent biology it was never taught.
+
+A large literature demonstrates \emph{that} this works. Very little of it asks
+\emph{why}. Papers report benchmark scores and move on; the question of what
+biological information the model is actually reading when it makes a prediction
+is generally left open. This project takes up that question for two concrete
+functions.
+
+Biological function is not written at a single scale, so a model could be reading
+at any of three levels (Figure~\ref{fig:scales}). At the amino acid
+scale, bulk chemistry already carries signal: aromatic residues lower
+solubility, and proteins in different compartments have different overall
+composition. At the local scale, short stretches matter. Folding
+brings distant residues together into surface patches that promote aggregation,
+and a hydrophobic motif in the first few dozen residues marks a protein for
+export. At the whole-protein scale, global architecture reflects
+environment: fibrous proteins do not dissolve where globular ones do, and a
+protein's fold and surface reflect which side of a membrane it works on.
+
+Which level a model relies on determines when it will fail. A probe that has
+learned to count amino acids, or to recognise which evolutionary family a
+sequence belongs to, will not transfer to an engineered protein with no close
+homolog. A probe that keys on one short motif is brittle the moment that motif is
+absent or mutated. Benchmark AUROC distinguishes none of these cases.
+
+We answer the question in four steps. First, we measure how well a frozen probe
+predicts each function, and how far that exceeds a baseline built from amino acid
+composition and sequence length. Second, we locate where along the sequence the
+discriminating signal sits. Third, we hold a suspected cue constant in the data,
+comparing only proteins matched on it, and ask whether the probe can still
+separate the classes. Fourth, we delete the directions that encode the cue from
+the representation, refit the probe, and ask whether its accuracy depended on
+them.
+
+We run all four on two functions chosen because biology determines them
+differently. Solubility is a composite property: whether a protein stays in
+solution is the net result of many weak biophysical contributions, surface
+chemistry, charge, exposed hydrophobic area, fold and chain length among them,
+with no single feature deciding the outcome. Subcellular localisation is closer
+to the opposite. Much of it is set by a discrete sorting signal, a short stretch
+of sequence the cell reads as an address, so one identifiable element carries
+most of the decision. If a probe reads a function the way biology writes it,
+these two should look different under the same analysis, and localisation gives
+us a positive control: we know what the cue is before we start, so if the
+pipeline cannot recover it, its verdict on solubility means nothing.
+
+Our contributions are:
+\begin{enumerate}\itemsep1pt
+    \item A positional decomposition that recovers the signal peptide from
+    solubility-blind machinery, and shows solubility to be nearly flat along the
+    chain by the same measure (Section~\ref{sec:res-position}).
+    \item Matched-pair evidence that no single biophysical property accounts for
+    the solubility probe, and that within-family comparison costs it nothing
+    distinguishable from zero (Section~\ref{sec:res-matching}).
+    \item Ablations showing that localisation collapses to near chance when two
+    N-terminal properties are deleted, while solubility loses $0.039$ of $0.822$
+    when all five standard properties are deleted
+    (Section~\ref{sec:res-ablation}).
+    \item A size-matched null for every intervention, which absorbs between a
+    third and all of each apparent effect, and a negative result: family identity
+    cannot be deleted from NESG embeddings at all (Section~\ref{sec:discussion}).
+\end{enumerate}
+
+Section~2 places the work in prior literature, Section~3 describes the data and
+the four methods, Section~4 reports the results, and Section~5 discusses what
+they mean and where they stop.
+
+\begin{figure*}[t]
+    \centering
+    \reportfig{fig2_biological_scales}
+    \caption{Three scales at which biological function is written: individual
+    amino acid composition, local motifs or surface patches, and whole-protein
+    architecture. A probe could be reading at any of them.}
+    \label{fig:scales}
+\end{figure*}

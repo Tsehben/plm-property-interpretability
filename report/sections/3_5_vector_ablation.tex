@@ -1,0 +1,29 @@
+\subsection{Vector Ablation}
+
+A concept a linear probe can read is a direction: the score depends only on how
+far along $\mathbf{w}$ a protein sits, and is blind to everything orthogonal to
+it. So we delete the concept by flattening the representation along that
+direction, $\mathbf{h} \mapsto \mathbf{h} - (\mathbf{h}\cdot\mathbf{r})\mathbf{r}$
+with $\mathbf{r} = \mathbf{w}/\lVert\mathbf{w}\rVert$, and then \emph{refit} the
+task probe. We refit because the claim is about the information, not about one classifier: scoring the old probe on edited vectors shows only that we
+broke its weights. ESM-2 is never modified; we edit its output.
+
+One projection is rarely enough. After the best readout direction is removed, a
+refit probe often finds a second, orthogonal direction that still carries the
+property, so we iterate. Directions are found on four of five homology-separated
+training folds; each round fits one ridge probe per target on the edited data,
+orthonormalises the new directions by QR and projects them out. We stop when a
+probe trained on those four folds predicts the fifth at $R^2 < 0.05$, or at 100
+rounds. Ridge strengths are the cross-validated values chosen before any
+deletion and are never re-tuned, and neither validation data, test data nor the
+task label enters the stopping rule.
+
+\paragraph{Controls.} Deleting all five solubility properties removes 150 of 1{,}280 directions, 35\% of the training variance. A removal that size
+costs AUROC whatever it targets. Every ablation therefore carries a matched
+control that runs the identical procedure, for the identical number of rounds,
+against targets permuted across proteins: ten draws for solubility, five for
+localisation. We report AUROC lost beyond control, and record whether
+the real deletion falls below every control draw. Two placebos were fixed in
+advance: signed charge for solubility, a property ESM reads well but which
+barely correlates with the label ($r = -0.07$), and the C-terminal region for
+localisation.

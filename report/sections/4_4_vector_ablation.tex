@@ -1,0 +1,77 @@
+\subsection{Vector Ablation}
+\label{sec:res-ablation}
+
+\textit{Solubility.} Deleting all five biophysical properties until a held-out
+training fold can no longer read them takes 150 directions and moves the refit
+test AUROC from $0.822$ to $\mathbf{0.751}$. The matched control, removing the
+same number of directions found the same way from permuted targets, lands at
+$0.790$. The cost attributable to the properties is therefore $\mathbf{0.039}$,
+not the $0.071$ raw drop (Table~\ref{tab:ablation_sol}): more than half the
+apparent damage is the price of removing 150 directions of anything.
+
+Among single properties only hydrophobicity is substantial, at $0.041$ beyond
+control. That is larger on test than the whole five-property set, so the properties overlap instead of adding. Charge costs nothing ($-0.002$); length,
+AGGRESCAN and APR fraction cost between $0.009$ and $0.017$. Every row except
+charge falls below all ten of its control draws.
+
+\textit{Localisation.} The same procedure is close to fatal
+(Table~\ref{tab:ablation_loc}). Deleting the 59 directions that encode
+N-terminal hydrophobicity moves the refit probe from $0.989$ to $\mathbf{0.653}$;
+the longest-hydrophobic-stretch directions give $0.576$, and both sets together
+$0.550$, within $0.05$ of chance. Shuffled controls at the same rank sit at
+$0.973$--$0.989$ and the C-terminal placebos at $0.967$--$0.976$. That the two
+properties are genuinely encoded is confirmed separately: ridge probes predict
+them at $R^2 = 0.61$ and $0.64$ on held-out proteins, and extracellular proteins
+average $h_{\max} = 2.84$ against $1.01$ for cytoplasmic, $h_{\text{len}} = 11.7$
+residues against $3.25$.
+
+\begin{table*}[t]
+    \centering\small
+    \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        \textbf{Deleted} & \textbf{Dirs} & \textbf{After} & \textbf{Beyond ctrl} \\
+        \midrule
+        nothing (base) & 0 & 0.822 &  \\
+        hydrophobicity & 33 & 0.776 & 0.041 \\
+        APR fraction & 6 & 0.804 & 0.017 \\
+        AGGRESCAN & 16 & 0.806 & 0.015 \\
+        log length & 13 & 0.812 & 0.009 \\
+        charge \emph{(placebo)} & 14 & 0.823 & $-0.002$ \\
+        all five & 150 & 0.751 & 0.039 \\
+        \bottomrule
+    \end{tabular}
+    \captionof{table}{Solubility ablation, test ($n = 710$), layer 33. Controls
+    are the mean of ten permuted draws at the same rank.}
+    \label{tab:ablation_sol}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        \textbf{Deleted} & \textbf{Dirs} & \textbf{After} & \textbf{Shuffled} \\
+        \midrule
+        nothing (base) & 0 & 0.989 &  \\
+        $h_{\max}$ & 59 & 0.653 & 0.987--0.989 \\
+        $h_{\text{len}}$ & 58 & 0.576 & 0.981--0.989 \\
+        both & 116 & 0.550 & 0.973--0.988 \\
+        family (cluster) & 714 & 0.988 & 0.989--0.989 \\
+        \bottomrule
+    \end{tabular}
+    \captionof{table}{Localisation ablation, held out ($n = 2{,}712$), layer 32.
+    C-terminal placebos: 0.976, 0.975, 0.967.}
+    \label{tab:ablation_loc}
+    \end{minipage}
+\end{table*}
+
+\paragraph{Can family be deleted at all?} For localisation, yes, and the answer
+is negative: removing 714 directions until held-out family $R^2$ falls to $0.08$
+leaves the probe at $0.988$, against shuffled controls at $0.989$. Localisation
+does not run on family identity.
+
+For solubility we could not perform the test. Global iterative deletion removed 996 of 1{,}280 directions, 67 to 89\% of the training variance, and
+family remained readable at close to its original level (layer 33: $0.72 \rightarrow 0.64$), with
+a shuffled-family control leaving it equally readable. Family information is
+spread through essentially the whole embedding. The ablation that would turn our
+matching result into a causal one therefore does not exist for this task.

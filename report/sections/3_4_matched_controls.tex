@@ -1,0 +1,36 @@
+\subsection{Matched Controls in the Data}
+
+This experiment addresses our third research question by testing how holding a
+candidate cue constant affects the probe's predictive performance. We compare only pairs of proteins that share the same value of the cue, so that
+it cannot tell the two apart. If most
+of the signal comes from which family a sequence belongs to, then telling a
+soluble from an insoluble protein within the same family should be difficult.
+For a candidate cue $x$ we form every opposite-label pair $(i,j)$ whose values
+are close enough,
+\[|x_i - x_j| \le c\,\sigma_{\text{train}}(x),\]
+where $x_i$ and $x_j$ are the values of the cue for the two proteins,
+$\sigma_{\text{train}}(x)$ is the standard deviation of $x$ across the training
+proteins, and $c$ is the caliper width in units of that standard deviation. We
+then measure pairwise AUROC inside those pairs.
+
+\paragraph{Choosing the caliper.} For a categorical cue such as family, matching
+is exact: two proteins are either in the same family or they are not. A
+continuous property has no natural bin width, so we swept $c$ from $0.05\sigma$
+to $2.0\sigma$ and asked, at each width, whether the property still separates
+the two classes inside the surviving pairs. A wide caliper leaves the property
+partly readable; a narrow one removes it but discards most of the pairs. We
+fixed $c = 0.2\sigma$ for solubility and $0.25\sigma$ for localisation in
+advance. At $0.2\sigma$, hydrophobicity predicts the solubility label within
+pairs at AUROC $0.480$, against $0.367$ on the unmatched population, and the
+standardised mean difference between classes falls from $-0.436$ to $-0.004$.
+Inside the pairs the cue carries no information about the label.
+
+\paragraph{Choosing the comparator.} Matching restricts which proteins can be
+compared, so the AUROC inside matched pairs has to be read against the AUROC on
+that same restricted population and not on the full test set. For the continuous
+properties this changes little, because almost every protein finds a partner.
+For family it changes a great deal: only proteins in a family that contains both
+labels can be matched at all, which leaves 323 of the 710 test proteins, and the
+probe scores $0.717$ on that subgroup against $0.822$ on the full set. Reporting
+the within-family number against $0.822$ would charge the restriction to the
+matching.

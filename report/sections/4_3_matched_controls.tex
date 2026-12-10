@@ -1,0 +1,48 @@
+\subsection{Matched Controls in the Data}
+\label{sec:res-matching}
+
+Holding a biophysical property constant costs the solubility probe little
+(Table~\ref{tab:matching}). The two largest effects, log length and hydrophobicity, cost about $0.033$ from a
+base of $0.822$. Signed charge, the pre-registered placebo, costs $0.009$ and does not clear its null ($p = 0.15$), as a placebo should not.
+Restricting to proteins whose families were unseen in training gives the same
+picture with wider intervals (hydrophobicity $0.026$, $p = 0.015$).
+
+\textit{Family.} Among the 323 test proteins sitting in a Pfam family that
+contains both labels (614 opposite-label pairs across 66 families), within-family
+AUROC is $0.689$, against $0.717$ on the matched population. The
+difference is $0.028$ with a 95\% interval of $[-0.067, 0.082]$. Solubility is
+still discriminated inside families, and the cost of forcing the comparison to be
+within-family is not distinguishable from zero.
+
+\textit{Localisation.} The same procedure costs much more from a much higher
+ceiling: $\mathbf{0.056}$ for N-terminal hydrophobicity and $\mathbf{0.041}$ for
+the longest hydrophobic stretch, against $-0.001$ for their C-terminal placebos.
+The family row is not usable here: only 11 clusters contain both labels, giving
+55 matched pairs, too few to estimate from.
+
+\begin{table*}[t]
+    \centering\small
+    \begin{tabular}{@{}lrccl@{}}
+        \toprule
+        \textbf{Matched on} & \textbf{Pairs} & \textbf{Pair pop.} & \textbf{Within pairs} & \textbf{Excess drop} \\
+        \midrule
+        \multicolumn{5}{@{}l}{\textit{Solubility, test, layer 33, caliper $0.2\sigma$}} \\
+        log length & 13{,}044 & 0.821 & 0.787 & 0.035 ($p$ 0.005) \\
+        hydrophobicity & 14{,}508 & 0.817 & 0.785 & 0.033 ($p$ 0.005) \\
+        APR fraction & 13{,}265 & 0.820 & 0.802 & 0.018 ($p$ 0.010) \\
+        AGGRESCAN & 15{,}487 & 0.820 & 0.803 & 0.017 ($p$ 0.020) \\
+        signed charge \emph{(placebo)} & 16{,}445 & 0.824 & 0.814 & 0.009 ($p$ 0.149) \\
+        Pfam family \emph{(exact)} & 614 & 0.717 & 0.689 & 0.028 [$-0.067$, 0.082] \\
+        \midrule
+        \multicolumn{5}{@{}l}{\textit{Localisation, held out, layer 32, caliper $0.25\sigma$}} \\
+        $h_{\max}$ (N-term.\ hydrophob.) & 46{,}633 & 0.989 & 0.934 & 0.056 [0.032, 0.088] \\
+        $h_{\text{len}}$ (longest stretch) & 60{,}756 & 0.989 & 0.948 & 0.041 [0.023, 0.064] \\
+        C-terminal \emph{(placebo)} & 197{,}817 & 0.989 & 0.990 & $-0.001$ \\
+        30\% cluster \emph{(exact)} & 55 & 0.989 & 0.654 & too few pairs \\
+        \bottomrule
+    \end{tabular}
+    \caption{Cost of hiding a cue by caliper matching. Excess drop is the
+    observed drop minus the mean drop under 200 permutations of the property
+    values; the Pfam row reports a bootstrap interval instead.}
+    \label{tab:matching}
+\end{table*}

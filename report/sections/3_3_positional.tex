@@ -1,0 +1,21 @@
+\subsection{Positional Analysis}
+
+This experiment addresses our second research question, where along the protein
+sequence the predictive signal lies. The probe score is a linear combination of the
+per-residue contributions. Writing $\mathbf{H} \in
+\mathbb{R}^{L \times 1280}$ for the per-residue activations, $\tilde{\mathbf{w}}
+= \mathbf{w}/\mathbf{s}$ for the probe weights divided elementwise by the
+standardisation scale, and $\text{const} = b - \sum_j w_j \mu_j / s_j$ for the
+remaining offset,
+\begin{equation}
+z = \frac{1}{L}\sum\nolimits_{r=1}^{L} c_r + \text{const},
+\qquad c_r = \mathbf{H}_{r}\cdot\tilde{\mathbf{w}},
+\label{eq:decomp}
+\end{equation}
+where $c_r$ is the contribution of residue $r$ to its protein's score. 
+
+To derive how much each position contributes to separating the two classes, we
+average $c_r$ over the proteins in each class and take the difference. This is the
+class gap $g_p = \bar{c}_p^{(+)} - \bar{c}_p^{(-)}$. We normalise it by the protein-wide average gap so that we could compare the 2
+classification tasks. Confidence intervals are calculated from 1{,}000 bootstrap resamples over
+homology groups.

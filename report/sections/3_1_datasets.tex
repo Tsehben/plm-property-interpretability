@@ -1,0 +1,36 @@
+\subsection{Datasets}
+
+\noindent\textbf{Solubility.} The Northeast Structural Genomics consortium
+expressed several thousand proteins in \textit{E.\ coli} and recorded
+experimentally determined solubility levels.
+
+\noindent\textbf{Localisation.} DeepLoc 2.0 \citep{thumuluri2022deeploc} is
+built from UniProt proteins whose subcellular compartment is experimentally
+annotated, over ten compartments. We chose extracellular and cytoplasmic
+proteins as the binary contrast.
+
+\noindent\textbf{Data split.} Homologs descend from a common ancestor and share
+much of their sequence, so a held-out protein with a close relative in training
+lets a classifier score by recognising the family instead of reading the
+property. Both benchmarks therefore cluster at 30\% identity and keep whole
+clusters on one side of the split. Solubility gives 2{,}361 training, 691
+validation and 710 held-out proteins; localisation 10{,}104 for training and
+validation and 2{,}712 held out (Table~\ref{tab:datasets}). All hyperparameters and analysis choices were fixed on training and validation
+data before the held-out set was scored, and every number we report is on the
+held-out set. Intervals are resampled over homology groups.
+
+\begin{table*}[t]
+    \centering
+    \small
+    \begin{tabular}{@{}lllll@{}}
+        \toprule
+        \textbf{Task} & \textbf{Source} & \textbf{Labels} & \textbf{Train / Val / Test} & \textbf{Total} \\
+        \midrule
+        Solubility & NESG (\textit{E.~coli}) & soluble / insoluble & 2{,}361 / 691 / 710 & 3{,}762 \\
+        Localisation & DeepLoc 2.0 (euk.) & extracellular / cytoplasmic & 10{,}104 / 2{,}712 & 12{,}816 \\
+        \bottomrule
+    \end{tabular}
+    \caption{The two benchmarks, both split at 30\% sequence identity.
+    Localisation reports a combined train/validation pool.}
+    \label{tab:datasets}
+\end{table*}

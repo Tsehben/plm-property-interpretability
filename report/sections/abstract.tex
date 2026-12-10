@@ -1,0 +1,17 @@
+\begin{abstract}
+\noindent
+ESM-2 is trained only to fill in masked amino acids, yet a linear probe on its
+frozen representations predicts protein solubility and subcellular localisation
+well above a composition baseline. We ask what that probe is reading. On two
+contrasting benchmarks, NESG solubility, where the relevant biophysics is spread
+over the whole chain, and DeepLoc extracellular-versus-cytoplasmic localisation,
+where one N-terminal motif dominates, we locate the signal along the sequence, hide candidate cues by matching proteins on them, and delete the
+directions that encode them from the representation. Each intervention is paired
+with a size-matched null, which turns out to absorb between a third and all of
+the apparent effect. Localisation is explained: deleting the 59 directions that
+encode N-terminal hydrophobicity drops the probe from 0.989 to 0.653, and
+deleting family identity does nothing. Solubility is not: all five standard
+biophysical properties, removed until unreadable, cost 0.039 AUROC of 0.822
+beyond control, and family identity cannot be removed from the embedding at all,
+so what the solubility probe reads remains largely unaccounted for.
+\end{abstract}

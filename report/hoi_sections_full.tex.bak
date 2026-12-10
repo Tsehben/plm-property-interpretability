@@ -1,0 +1,446 @@
+% ====================================================================
+% HOI'S SECTIONS
+% Paste between Ebenezer's Section 3 and the bibliography.
+% Needs: booktabs, amsmath (already in the preamble).
+% Needs one new bibliography entry -- see bib_additions.tex.
+% ====================================================================
+
+\section{Methods: Positional Analysis, Matched Controls, and Ablations}
+
+Section~3 established that a frozen linear probe reads both tasks well above a
+composition baseline. Three questions remain: \emph{where} in the sequence the
+signal sits, what happens when the suspected cue is hidden in the data, and what
+happens when it is removed from the representation. Throughout, $\mathbf{h} \in
+\mathbb{R}^{1280}$ is a mean-pooled protein vector and $\mathbf{w}$ a probe
+weight vector in the same standardised space.
+
+\subsection{Per-Residue Decomposition and Positional Profiles}
+
+Because the probe is linear and the pooling is a mean, the protein score
+decomposes \emph{exactly} into per-residue terms. With $\mathbf{H} \in
+\mathbb{R}^{L \times 1280}$ the per-residue activations and standardisation
+absorbed into the weights,
+\begin{equation}
+z = \frac{1}{L}\sum\nolimits_{r=1}^{L} c_r + \text{const},
+\qquad c_r = \mathbf{H}_{r}\cdot\tilde{\mathbf{w}},
+\label{eq:decomp}
+\end{equation}
+so $c_r$ is the amount residue $r$ contributes. This is an identity, verified
+numerically against the probe's own output before any analysis.
+
+We then take the \textbf{class gap} at each position counted inward from a
+terminus, $g_p = \bar{c}_p^{(+)} - \bar{c}_p^{(-)}$, normalised by the
+protein-wide average gap so profiles are comparable across tasks. Concentration
+is summarised by \textbf{terminal enrichment}: the share of the total class gap
+carried by the first (or last) $k=30$ residues divided by those residues' share
+of all residues, so 1 means no concentration. Intervals come from 1{,}000
+bootstrap resamples over \emph{homology groups}, not proteins, so families
+cannot be counted repeatedly.
+
+\subsection{Matched-Property Controls: Hiding the Clue in the Data}
+
+If the probe uses hydrophobicity, comparing proteins of equal hydrophobicity
+should be harder. For a candidate cue $x$ we form every opposite-label pair
+whose values satisfy $|x_i-x_j| \le c\,\sigma_{\text{train}}(x)$ and measure
+pairwise AUROC within those pairs. Two design choices matter. First, matching
+restricts the population, so the comparison is always against the AUROC on the
+\emph{same matched population} before matching---never the full-set
+AUROC---otherwise the restriction itself masquerades as an effect. Second,
+matching on \emph{any} variable perturbs AUROC through pair attrition, so we
+repeat the identical procedure on 200 permutations of the property values; the
+reported \textbf{excess drop} is the observed drop minus this null and the
+$p$-value is the one-sided permutation tail. Calipers were fixed in advance at
+$0.2\sigma$ (solubility) and $0.25\sigma$ (localisation) and swept over
+$[0.05, 2.0]$ as a sensitivity check. A balance table confirms the matching
+worked (standardised mean difference in hydrophobicity between classes: $-0.436$
+unmatched, $-0.004$ within pairs). Family is matched exactly, by Pfam family
+(solubility) or 30\%-identity cluster (localisation).
+
+\subsection{Vector Ablation: Removing a Direction from the Representation}
+
+A concept a linear probe can read is, by construction, a \emph{direction}: the
+score depends only on how far along $\mathbf{w}$ a protein sits and is blind to
+everything orthogonal to it. We delete the concept by flattening the
+representation along that direction, $\mathbf{h} \mapsto \mathbf{h} -
+(\mathbf{h}\cdot\mathbf{r})\mathbf{r}$ with $\mathbf{r} =
+\mathbf{w}/\lVert\mathbf{w}\rVert$, and then \textbf{refitting} the task probe.
+The refit is essential: scoring the old probe on edited data shows only that we
+broke that classifier, whereas a refit asks whether the information remains for
+\emph{any} linear readout. ESM-2 itself is never modified; we edit its output.
+
+We use two procedures. \textbf{LEACE}~\cite{belrose2023leace}, applied to
+solubility only, whitens by the regularised covariance, projects out the
+whitened cross-covariance subspace and un-whitens, giving the
+least-squares-optimal edit after which no linear classifier can recover a scalar
+target, at rank 1. \textbf{Iterative deletion}, used for both tasks and the
+source of every headline ablation number below, addresses the fact that one
+projection rarely suffices: after the best readout
+direction is removed, a refit probe often finds a second, orthogonal direction
+still carrying the property. Directions are found on four of five
+homology-separated training folds; each round fits one ridge probe per target on
+the edited data, orthonormalises by QR and projects out. We stop when a probe
+trained on those four folds predicts the fifth at $R^2 < 0.05$, or at 100
+rounds. Ridge strengths are the cross-validated values chosen before any
+deletion and are never re-tuned, and neither validation data, test data nor the
+task label enters the stopping rule.
+
+\paragraph{Controls.} Deleting all five solubility properties removes 150 of
+1{,}280 directions---35\% of the training variance---and \emph{any} removal that
+size costs AUROC. Every ablation therefore has a matched control running the
+identical procedure for the identical number of rounds against targets permuted
+across proteins (10 draws for solubility, 5 for localisation); for LEACE the
+control is rank-matched random orthonormal subspaces (100 draws). We report
+\textbf{AUROC lost beyond control} and record whether the real deletion falls
+below every control draw. Two placebos were fixed in advance: signed charge for
+solubility (readable by ESM but barely correlated with the label, $r=-0.07$) and
+the C-terminal region for localisation.
+
+\subsection{Sparse Autoencoder Ablation and Test Discipline}
+
+As a non-dense alternative for the one cue we most wanted to rule out---Pfam
+family---we zeroed family-associated features of the pretrained InterProt sparse
+autoencoders and refit both probes, with random controls matched on the
+\emph{norm} removed. The decisive diagnostic is a read-back: if a refit family
+classifier's average precision does not fall, the edit did not remove family and
+nothing follows from what happened to solubility. Details are in
+Appendix~\ref{app:sae}.
+
+All regularisation, ridge strengths, calipers, stopping rules, layer choices and
+control designs were fixed on training folds or validation before any test read,
+and each test access is logged with a stated purpose. Property ablation,
+matched-property and per-residue results are reported on the held-out test
+split; the SAE ablations remain on validation because their feature caches were
+never built for test, and are marked as such.
+
+\section{Experiments and Results}
+
+\subsection{Where the Signal Sits Along the Chain}
+
+The two tasks separate sharply. For localisation the class gap rises to roughly
+$1.5\times$ its average around position 17 and decays below average past
+position 40; N-terminal enrichment is $\mathbf{2.08}$ $[1.91,2.22]$, with the
+first 30 residues carrying 22\% of the total class gap. This is the signal
+peptide, recovered without being told it exists. For solubility the profile is
+flat and noisy: N-terminal enrichment $1.22$ $[1.02,1.43]$ at layer 33 and
+$1.66$ $[1.39,1.94]$ at layer 32 (C-terminal: $1.01$ and $1.39$;
+localisation's C-terminal value is $1.63$). The interval
+excludes 1, so solubility is \emph{mildly} N-anchored rather than uniform---but
+at roughly a quarter of localisation's concentration at the same layer, and on
+the validation split the same quantity was $1.04$ $[0.85,1.28]$, i.e.\
+indistinguishable from flat. This is a weak effect near the edge of detection,
+not a second signal peptide.
+
+\subsection{Hiding the Clue: Matched-Property Controls}
+
+Matching solubility pairs on a biophysical property costs the probe little
+(Table~\ref{tab:matching}). The largest effects, log length and hydrophobicity,
+are about $0.033$ beyond the permutation null from a base of $0.822$. Signed
+charge, the pre-registered placebo, costs $0.009$ and does not clear its null
+($p = 0.15$). Restricting to proteins in families unseen during training leaves
+the same picture with wider intervals (hydrophobicity $0.026$, $p=0.015$).
+
+Family is the striking case. Among the 323 test proteins in a Pfam family
+containing both labels (614 opposite-label pairs, 66 families), within-family
+AUROC is $0.689$ against $0.717$ for the matched population---a difference of
+$0.028$ with a 95\% interval of $[-0.067, 0.082]$. Solubility is still
+discriminated inside families, and the cost of forcing the comparison to be
+within-family is not distinguishable from zero.
+
+Localisation gives larger costs from a much higher ceiling: $\mathbf{0.056}$ for
+N-terminal hydrophobicity and $\mathbf{0.041}$ for the longest hydrophobic
+stretch, against $-0.001$ for the C-terminal placebos.
+
+\begin{table}[ht]
+    \centering\small
+    \begin{tabular}{@{}lrccl@{}}
+        \toprule
+        \textbf{Matched on} & \textbf{Pairs} & \textbf{Pair pop.} & \textbf{Within pairs} & \textbf{Excess drop} \\
+        \midrule
+        \multicolumn{5}{@{}l}{\textit{Solubility, test, layer 33, caliper $0.2\sigma$}} \\
+        log length & 13{,}044 & 0.821 & 0.787 & 0.035 ($p$ 0.005) \\
+        hydrophobicity & 14{,}508 & 0.817 & 0.785 & 0.033 ($p$ 0.005) \\
+        APR fraction & 13{,}265 & 0.820 & 0.802 & 0.018 ($p$ 0.010) \\
+        AGGRESCAN & 15{,}487 & 0.820 & 0.803 & 0.017 ($p$ 0.020) \\
+        signed charge \emph{(placebo)} & 16{,}445 & 0.824 & 0.814 & 0.009 ($p$ 0.149) \\
+        Pfam family \emph{(exact)} & 614 & 0.717 & 0.689 & 0.028 [$-0.067$, 0.082] \\
+        \midrule
+        \multicolumn{5}{@{}l}{\textit{Localisation, eval, layer 32, caliper $0.25\sigma$}} \\
+        $h_{\max}$ (N-term.\ hydrophob.) & 46{,}633 & 0.989 & 0.934 & \textbf{0.056} [0.032, 0.088] \\
+        $h_{\text{len}}$ (longest stretch) & 60{,}756 & 0.989 & 0.948 & \textbf{0.041} [0.023, 0.064] \\
+        C-terminal \emph{(placebo)} & 197{,}817 & 0.989 & 0.990 & $-0.001$ \\
+        30\% cluster \emph{(exact)} & 55 & 0.989 & 0.654 & 0.335 [0.021, 0.522] \\
+        \bottomrule
+    \end{tabular}
+    \caption{Cost of hiding a cue by caliper matching. Excess drop is the
+    observed drop minus the mean drop under 200 permutations of the property
+    values; exact-matching rows report a bootstrap interval instead.}
+    \label{tab:matching}
+\end{table}
+
+\subsection{Vector Ablation}
+
+\paragraph{Solubility.} Deleting all five biophysical properties until a
+held-out training fold cannot read them takes 150 directions and brings the
+refit test AUROC from $0.822$ to $\mathbf{0.751}$. The matched control, removing
+the same number of directions found the same way from permuted targets, lands at
+$0.790$. The cost attributable to the properties is therefore $\mathbf{0.039}$,
+not the $0.071$ raw drop (Table~\ref{tab:ablation_sol}): more than half the
+apparent damage is the price of removing 150 directions of \emph{anything}.
+
+Among singles only hydrophobicity is substantial, at $0.041$ beyond
+control---larger, on test, than the whole five-property set, indicating the
+properties overlap rather than add. Charge again costs nothing ($-0.002$);
+length, AGGRESCAN and APR cost $0.009$--$0.017$. All rows except charge fall
+below every one of their ten control draws. LEACE, a single rank-1 edit per
+property, agrees in ordering and magnitude (hydrophobicity $0.028$
+$[0.015,0.042]$; all five at rank 5, $0.053$ $[0.030,0.082]$; charge $0.000$)
+against rank-matched random subspaces costing $0.001$ and $0.005$---two
+procedures with different assumptions giving the same answer. Across all nine
+layers the deleted AUROC spans $0.666$--$0.775$, the cost beyond control
+$0.007$--$0.055$.
+
+\paragraph{Localisation.} The contrast is stark
+(Table~\ref{tab:ablation_loc}). Deleting the 59 directions encoding $h_{\max}$
+collapses the refit probe from $0.989$ to $\mathbf{0.653}$; $h_{\text{len}}$
+gives $0.576$ and both together $0.550$, within $0.05$ of chance, while shuffled
+controls sit at $0.973$--$0.989$ and the C-terminal placebo at
+$0.967$--$0.976$. That both properties are genuinely encoded is confirmed
+independently: ridge probes predict them at $R^2 = 0.61$ and $0.64$ on held-out
+data, with weight-vector cosines of $0.30$ and $0.34$ against the localisation
+probe versus a shuffled-target maximum of $0.02$. Extracellular proteins average
+$h_{\max} = 2.84$ against $1.01$ for cytoplasmic, and $h_{\text{len}} = 11.7$
+against $3.25$ residues.
+
+\begin{table}[ht]
+    \centering\small
+    \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        \textbf{Deleted} & \textbf{Dirs} & \textbf{After} & \textbf{Beyond ctrl} \\
+        \midrule
+        nothing (base) & 0 & 0.822 & --- \\
+        hydrophobicity & 33 & 0.776 & \textbf{0.041} \\
+        APR fraction & 6 & 0.804 & 0.017 \\
+        AGGRESCAN & 16 & 0.806 & 0.015 \\
+        log length & 13 & 0.812 & 0.009 \\
+        charge \emph{(placebo)} & 14 & 0.823 & $-0.002$ \\
+        all five & 150 & \textbf{0.751} & \textbf{0.039} \\
+        \bottomrule
+    \end{tabular}
+    \captionof{table}{Solubility ablation, test ($n=710$), layer 33. Controls
+    are the mean of 10 permuted draws at the same rank.}
+    \label{tab:ablation_sol}
+    \end{minipage}\hfill
+    \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        \textbf{Deleted} & \textbf{Dirs} & \textbf{After} & \textbf{Shuffled} \\
+        \midrule
+        nothing (base) & 0 & 0.989 & --- \\
+        $h_{\max}$ & 59 & \textbf{0.653} & 0.987--0.989 \\
+        $h_{\text{len}}$ & 58 & \textbf{0.576} & 0.981--0.989 \\
+        both & 116 & \textbf{0.550} & 0.973--0.988 \\
+        N-term.\ region & 640 & 0.806 & 0.974--0.981 \\
+        family (cluster) & 714 & 0.988 & 0.989--0.989 \\
+        \bottomrule
+    \end{tabular}
+    \captionof{table}{Localisation ablation, eval ($n=2{,}712$), layer 32.
+    C-terminal placebos: 0.976, 0.975, 0.967, 0.939.}
+    \label{tab:ablation_loc}
+    \end{minipage}
+\end{table}
+
+\subsection{Can Family Be Removed at All?}
+
+For localisation the answer is clean and negative: deleting 714 directions until
+held-out family $R^2$ falls to $0.08$ leaves the probe at $0.988$ against
+shuffled controls at $0.989$. Localisation does not run on family identity.
+
+For solubility we could not, and this is where our design broke down. Global
+iterative deletion removed 996 of 1{,}280 directions (67--89\% of the variance)
+and family stayed readable at nearly its original level (layer 33: $0.72
+\rightarrow 0.64$), with a shuffled-family control leaving it equally readable.
+Both SAE selections failed their read-back diagnostic---the F1 detectors changed
+nothing (family AP $0.482 \rightarrow 0.497$), contrast selection \emph{stamped
+family in} ($0.509 \rightarrow 0.830$)---so we draw no conclusion from the
+solubility numbers they produced (Appendix~\ref{app:sae}).
+
+\subsection{What the Residual Looks Like, Residue by Residue}
+
+Since the properties account for only $0.039$ of $0.822$ and family cannot be
+ablated, we inspected the residual via Equation~\ref{eq:decomp}
+(Appendix~\ref{app:residue}). A variance decomposition attributes 38\% of a
+residue's contribution to \emph{which protein it is in}, 18\% to \emph{which amino
+acid it is} and 48\% to everything else, of which ESMFold structure labels explain
+1.7\%. The amino-acid axis is charge versus aromatics (K $+2.07$, E $+1.56$
+against F $-1.81$, W $-1.62$) rather than hydrophobicity: the correlation with
+the Kyte--Doolittle scale is only $0.54$, \emph{inside} the random-direction null
+($0.58$--$0.65$). Nor are there hotspots---insoluble-leaning residues form one 3D
+patch in 27\% of proteins (chance 5\%), but that patch is the buried core and
+occurs equally often in truly soluble and truly insoluble proteins (26.8\% vs
+27.6\%).
+
+\section{Analysis, Limitations, and Conclusions}
+
+\subsection{What the Results Mean}
+
+\paragraph{The two tasks are mechanistically different, and the methods detect
+it.} Localisation behaves as a motif-driven task should: signal concentrated at
+the N-terminus (2.08), a real cost to hiding the motif's descriptors (0.056),
+and near-total collapse when their directions are deleted ($0.989 \rightarrow
+0.550$) against a C-terminal placebo at $0.022$. Solubility behaves as a
+distributed task should: a nearly flat profile (1.22), matching costs $\le
+0.035$, and a controlled deletion cost of $0.039$ out of $0.822$. One pipeline
+giving opposite answers on two tasks is the strongest evidence available that it
+measures something real rather than its own artefacts.
+
+\paragraph{For solubility the headline is the residual, not the properties.}
+Hydrophobicity is the one property the probe clearly depends on, consistently
+across both ablation procedures and the matching design---but all five together,
+removed until unreadable, account for under 5\% of the probe's AUROC above
+chance. What ESM-2 reads for solubility is mostly none of the five cues a
+biochemist would nominate first.
+
+\paragraph{The control is the result.} Our raw deletion drop is $0.071$ and our
+controlled drop is $0.039$; reporting the former would overstate the effect by
+80\%. Matching on an irrelevant variable likewise moves AUROC by up to $0.02$
+through population restriction alone. An ablation or matching study without a
+size-matched null is not interpretable---the methodological lesson we would
+carry to other work.
+
+\paragraph{Family plays a smaller role than expected---our weakest claim.}
+Solubility is still discriminated within Pfam families at $0.689$, and forcing
+within-family comparison costs $0.028$ with an interval spanning zero. That is
+consistent with family not being the mechanism, but it is observational, not
+causal: the deletion that would make it causal is impossible here.
+
+\subsection{Limitations}
+
+\paragraph{Family cannot be ablated for solubility, so no causal claim is
+available.} We flagged this as a risk in the proposal and it materialised. We
+adapted by substituting an observational design (within-family matching) and
+adding the SAE route; both SAE selections failed their own read-back diagnostic,
+and we report that failure rather than the solubility numbers they produced.
+Three converging lines of indirect evidence point away from family; no direct
+test exists.
+
+\paragraph{Every intervention is linear and post-hoc.} We edit mean-pooled
+output vectors and never re-run ESM-2, so we cannot distinguish "the model does
+not encode this" from "the model encodes it non-linearly". Sequence mutation or
+activation patching between proteins would test this without the linearity
+assumption; we did not run either. Relatedly, "deleted" means only "unreadable by
+ridge on a held-out fold"---some properties stay slightly readable on validation
+($R^2$ up to $\approx 0.28$), which biases our effect sizes \emph{downward}.
+
+\paragraph{Effects are small relative to the sample.} With 710 test proteins the
+probe's own AUROC interval is $[0.780, 0.858]$, wider than the $0.01$--$0.04$
+differences we report. These remain interpretable because every comparison is
+paired against a matched control on the same proteins, but we would not defend
+any single property at $0.015$ as established. Moving from validation to test
+shrank the deletion effect from $0.059$ to $0.039$, widened the per-layer range
+from $0.70$--$0.74$ to $0.67$--$0.78$, and erased a within-family mismatch effect
+we had reported---itself a reason to distrust validation-only interpretability
+numbers.
+
+\paragraph{One dataset per task, and one is an expression archive.} NESG
+solubility is \emph{E.\ coli} expression success, bundling construct and
+expression effects with intrinsic protein properties, so part of the residual we
+cannot name may be NESG-specific rather than biological.
+
+\subsection{Conclusions}
+
+\begin{enumerate}\itemsep2pt
+    \item \textbf{A frozen PLM predicts both functions without fine-tuning},
+    at $0.822$ and $0.989$ test AUROC, beating a composition-and-length baseline
+    by $0.098$ and $0.156$.
+    \item \textbf{For localisation we can name the clue.} It is a hydrophobic
+    stretch in the first $\sim$40 residues; ESM-2 encodes its two quantitative
+    descriptors well ($R^2 = 0.61, 0.64$), removing them is nearly fatal to the
+    probe, and removing family is not.
+    \item \textbf{For solubility we can name what it is \emph{not}.} Mostly not
+    the five standard biophysical properties ($0.039$ of $0.822$ beyond
+    control), not localised to a terminus or a 3D patch, and---on indirect
+    evidence---not primarily family identity. The per-residue pattern resembles
+    charged-versus-aromatic composition plus a whole-protein offset more than
+    any aggregation-patch account.
+    \item \textbf{Controls change the answer.} Across every intervention we ran,
+    size-matched nulls absorbed between a third and all of the apparent effect.
+\end{enumerate}
+
+The negative result for solubility is the more useful of the two: the usual
+biophysical vocabulary does not explain what a protein language model has
+learned about whether a protein will dissolve, and the open question is now
+localised to a well-defined residual.
+
+\section*{Statement on AI Tool Use}
+
+Per the course AI policy, we used large language model assistants (Claude)
+throughout this project in four ways: writing and refactoring analysis code,
+which we then reviewed, unit-tested and ran ourselves; drafting and editing prose
+in this report and the slides from outlines and result tables we supplied;
+explaining background material such as LEACE and concept directions; and
+cross-checking reported numbers against the underlying result files. All
+experimental design decisions---which controls to run, which splits to use, where
+to set stopping rules and calipers---were made by the authors. Every number
+reported here was produced by code in our repository and read from its output
+tables; no numerical result was generated by a language model. We reviewed all
+AI-assisted code and text and take full responsibility for the content.
+
+\appendix
+
+\section{Sparse Autoencoder Ablation Detail}
+\label{app:sae}
+
+Pretrained InterProt SAEs were applied to mean-pooled activations; selected
+family features were zeroed and the vector reconstructed, then both probes
+refit. Random controls are matched on the norm removed rather than the feature
+count, after an initial run showed count-matched controls removed two to four
+times too much. At layer 33, F1-based selection (InterProt's own family-detector
+test, $F1 > 0.7$) yields a median of 2 features per protein; zero (feature,
+family) pairs pass on shuffled labels, so the selection is real, but family
+average precision rose slightly ($0.482 \rightarrow 0.497$) and solubility was
+unchanged ($0.795 \rightarrow 0.795$). Contrast selection yields a median of
+1{,}149 features per protein and raises family AP from $0.509$ to $0.830$;
+solubility falls to $0.680$, which reflects damage to the representation rather
+than family removal. In a layer-24 dose sweep, the one regime where contrast
+features partly removed family (AP $0.683$ against $0.767$ for a norm-matched
+random control at $N=25$), solubility held up \emph{better} than under the
+random control ($0.709$ versus $0.675$)---weak evidence in the same direction as
+the matching result, reported as suggestive only.
+
+\section{Per-Residue Attribution Detail}
+\label{app:residue}
+
+Computed via Equation~\ref{eq:decomp} on the 485 paired validation and 509
+paired test proteins at layer 33.
+
+\paragraph{Variance decomposition.} One-way $\eta^2$ with additive $R^2$ by
+backfitting: protein identity 38\%, amino-acid identity 18\%, residual (position,
+neighbours, burial) 48\%; ESMFold structure labels (helix/strand/loop, relative
+exposure, pLDDT) explain 1.7\% of the total. Among near-identical pairs
+($>$70\% identity, $n=11$), 85\% of the score gap comes from positions identical
+in both proteins rather than from the differing ones.
+
+\paragraph{Amino-acid contributions.} Toward soluble: K $+2.07$, E $+1.56$,
+R $+0.77$, N $+0.68$, T $+0.64$. Toward insoluble: F $-1.81$, W $-1.62$,
+C $-1.28$, Y $-1.24$, S $-1.02$. Near zero: V, I, M, G. The ordering replicates
+on the test split (K $+1.87$, F $-1.90$; identical top and bottom five). The
+charged-residue pattern beats shuffled-label and random-direction nulls ($+0.36$
+on test against a 95th percentile of $0.22$) and is stable across probe settings
+(agreement $0.77$--$0.98$), but the Kyte--Doolittle correlation of $0.54$ lies
+inside the random-direction null ($0.58$--$0.65$), and the ranking correlates
+$0.71$ with the embeddings' first principal component, so part of it is general
+ESM-2 structure rather than solubility-specific.
+
+\paragraph{Structure and 3D sites.} ESMFold structures for all 485 validation
+proteins (median pLDDT 94). Within-protein correlation of contribution with
+relative exposure: median Spearman $0.33$ (IQR $0.24$--$0.41$), positive in 95\%
+of proteins; exposed minus buried contribution $+0.43$. Residues in long-range
+3D contact score alike at $r = 0.13$ against a structure-adjusted chance of
+$\le 0.04$. Insoluble-leaning residues form a single connected patch in 27\% of
+proteins (chance 5\%), 64\% of which is buried (40\% for the protein overall);
+soluble-leaning residues form fewer patches than chance (3\% vs 5\%). The patch
+rate is 26.8\% in truly soluble and 27.6\% in truly insoluble proteins. Exposed
+hydrophobic residues lean soluble ($+0.34$).

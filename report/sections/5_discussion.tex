@@ -1,0 +1,79 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{The two tasks differ, and the pipeline detects it.} Localisation
+behaves as a motif-driven task should: signal concentrated at the N-terminus
+(enrichment 2.08), a real cost to hiding the motif's descriptors ($0.056$), and
+collapse to near chance when their directions are deleted ($0.989 \rightarrow
+0.550$) against a C-terminal placebo at $0.022$. Solubility behaves as a
+distributed task should: a nearly flat profile (1.22), matching costs no larger
+than $0.035$, and a controlled ablation cost of $0.039$ out of $0.822$. One
+pipeline giving opposite answers on two tasks is the main reason to believe it measures the tasks and not itself.
+
+\paragraph{For solubility, we can only say what it is not.} Hydrophobicity
+is the one property the probe clearly depends on, consistently across the
+ablation and the matching design. But all five standard properties, removed
+until unreadable, account for under 5\% of the probe's AUROC above chance, and
+family identity cannot be removed at all. What ESM-2 reads for solubility is
+mostly none of the cues a biochemist would nominate first, and we have not
+identified what it is.
+
+\paragraph{The control is the result.} Our raw ablation drop is $0.071$ and our
+controlled drop is $0.039$; reporting the first would overstate the effect by
+80\%. Matching on an irrelevant variable likewise moves AUROC by up to $0.02$
+through population restriction alone. Across every intervention we ran,
+size-matched nulls absorbed between a third and all of the apparent effect. An
+ablation or matching study without such a null is not interpretable, and this is
+the finding we would carry to other interpretability work before any of the
+biology.
+
+\paragraph{Family matters less than expected, and this is our weakest claim.}
+Solubility is still discriminated within Pfam families at $0.689$, and forcing
+within-family comparison costs $0.028$ with an interval spanning zero. That is
+consistent with family not being the mechanism, but it is observational. The
+experiment that would make it causal is the one we could not run.
+
+\subsection{Limitations}
+
+\paragraph{Family cannot be ablated for solubility.} We flagged this as a risk in
+the proposal and it materialised: family survives the removal of 996 of 1{,}280
+directions. We adapted by substituting an observational design, within-family
+matching, which supports the same conclusion but cannot establish it. A
+sequence-level test would sidestep the representation entirely, comparing engineered variants within a family instead of editing the embedding.
+
+\paragraph{Every intervention is linear and post-hoc.} We edit mean-pooled output
+vectors and never re-run ESM-2, so we cannot separate ``the model does not encode
+this'' from ``the model encodes it non-linearly''. Relatedly, ``deleted'' means only
+``unreadable by ridge on a held-out fold'': some properties stay slightly readable
+on validation ($R^2$ up to $\approx 0.28$), which biases our effect sizes downward, not upward. Mutating sequences directly, or patching activations
+between proteins and re-running the model, would test the same claims without the
+linearity assumption.
+
+\paragraph{Effects are small relative to the sample.} With 710 test proteins the
+probe's own AUROC interval is $[0.780, 0.858]$, wider than the $0.01$--$0.04$
+differences we report. The comparisons stay interpretable because each is paired
+against a matched control on the same proteins, not against an independent estimate, but we would not defend any single property at $0.015$. Moving from
+validation to test shrank the ablation effect from $0.059$ to $0.039$, itself a reason to distrust validation-only interpretability numbers; pooling
+NESG with a second solubility archive would narrow the intervals.
+
+\paragraph{One dataset per task, and one of them is an expression archive.} NESG
+solubility is \textit{E.\ coli} expression success, which bundles construct and
+expression effects with intrinsic protein properties. Part of the residual we
+cannot name may be specific to NESG and not biological, and the way to find out
+is to repeat the analysis where solubility is measured directly.
+
+\subsection{Conclusion}
+
+A frozen protein language model predicts both functions without fine-tuning, at
+$0.822$ and $0.989$ held-out AUROC, $0.098$ and $0.156$ above a composition and
+length baseline. For localisation we can say what it reads: a hydrophobic stretch
+near the N-terminus, whose two descriptors ESM-2 encodes well and whose removal
+takes the probe to near chance, while removing family identity does nothing. For
+solubility we can only say what it does not read. The five standard biophysical
+properties are worth $0.039$ of $0.822$ once their removal is compared against an
+equally large removal of nothing in particular; the signal is not concentrated at
+either terminus; and family identity, the remaining obvious candidate, cannot be
+deleted from the representation to be tested. The useful result is the negative
+one. The vocabulary a biochemist would reach for does not explain what a protein
+language model has learned about whether a protein will dissolve, and the open
+question is now confined to a well-defined residual.

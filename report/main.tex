@@ -1,0 +1,124 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[letterpaper,left=0.9in,right=0.9in,top=1.0in,bottom=1.0in,columnsep=0.25in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,allcolors=linkblue]{hyperref}
+\usepackage{xcolor}
+\definecolor{linkblue}{RGB}{35,70,160}
+
+\graphicspath{{figures/}}
+
+% --- headings: "1. Section", "3.1. Subsection" ---------------------------
+\makeatletter
+\renewcommand\@seccntformat[1]{\csname the#1\endcsname.\hspace{0.5em}}
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-1.1\baselineskip \@plus -2pt \@minus -2pt}{0.45\baselineskip}%
+  {\normalfont\large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-0.9\baselineskip \@plus -2pt \@minus -2pt}{0.3\baselineskip}%
+  {\normalfont\normalsize\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}%
+  {0.6\baselineskip \@plus 1pt}{-0.5em}{\normalfont\normalsize\bfseries}}
+\makeatother
+
+% --- captions: "Figure 1." / "Table 1." in italics -----------------------
+\captionsetup{font=small,labelfont=it,textfont=it,labelsep=period,justification=raggedright,singlelinecheck=false}
+
+% --- running head: short title over a rule, page number at the foot ------
+\newcommand{\runninghead}{What Does a Protein Language Model Read?}
+\makeatletter
+\newcommand{\ps@paper}{%
+  \renewcommand{\@oddhead}{\parbox[b]{\textwidth}{\centering
+     \small\bfseries\runninghead\\[2pt]\rule{\textwidth}{0.4pt}}}%
+  \renewcommand{\@evenhead}{\@oddhead}%
+  \renewcommand{\@oddfoot}{\hfil\small\thepage\hfil}%
+  \renewcommand{\@evenfoot}{\@oddfoot}%
+  \renewcommand{\@mkboth}[2]{}}
+\makeatother
+\setlength{\headheight}{26pt}
+\setlength{\headsep}{14pt}
+\pagestyle{paper}
+
+% --- figure fallback: draws a placeholder if the PNG is missing ----------
+\newcommand{\reportfig}[2][\textwidth]{%
+  \IfFileExists{figures/#2.png}{\includegraphics[width=#1]{#2.png}}%
+  {\fbox{\parbox[c][1.6in][c]{0.95\linewidth}{\centering\ttfamily
+   missing: figures/\detokenize{#2}.png}}}}
+
+\begin{document}
+
+% braces round the title block: \twocolumn stops at the first ] it sees, and
+% \\[4pt] contains one.
+\twocolumn[{%
+\begin{center}
+\rule{\textwidth}{0.8pt}\\[4pt]
+{\Large\bfseries What Does a Protein Language Model Read?}\\[3pt]
+{\Large\bfseries Locating, Hiding and Deleting the Cues Behind Two Function Probes}\\[10pt]
+{\normalsize Ebenezer Tseh \quad Hoi Cheung}\\[6pt]
+\rule{\textwidth}{0.8pt}
+\end{center}
+\vspace{6pt}
+}]
+\thispagestyle{plain}
+\makeatletter
+\renewcommand\footnoterule{\kern-3pt\hrule width 0.4\columnwidth\kern 2.6pt}
+\makeatother
+\renewcommand{\thefootnote}{}
+\footnotetext{\textit{Final project report. December 2026.}}
+\addtocounter{footnote}{-1}
+\renewcommand{\thefootnote}{\arabic{footnote}}
+
+\input{sections/abstract}
+\input{sections/1_introduction}
+\input{sections/2_related_work}
+
+\section{Methods}
+\input{sections/3_1_datasets}
+\input{sections/3_2_linear_probing}
+\input{sections/3_3_positional}
+\input{sections/3_4_matched_controls}
+\input{sections/3_5_vector_ablation}
+
+\section{Results}
+\input{sections/4_1_baseline}
+\input{sections/4_2_positional}
+\input{sections/4_3_matched_controls}
+\input{sections/4_4_vector_ablation}
+
+\input{sections/5_discussion}
+\input{sections/ai_statement}
+
+\bibliographystyle{plainnat}
+\begin{thebibliography}{9}
+
+\bibitem[Lin et al.(2023)]{lin2023esm2}
+Lin, Z., Akin, H., Rao, R., Hie, B., Zhu, Z., Lu, W., Smetanin, N., Verkuil, R., Kabeli, O., Shmueli, Y., dos Santos Costa, A., Fazel-Zarandi, M., Sercu, T., Candido, S., and Rives, A.
+Evolutionary-scale prediction of atomic-level protein structure with a language model.
+\textit{Science}, 379(6637):1123--1130, 2023.
+
+\bibitem[Meier et al.(2021)]{meier2021esm1v}
+Meier, J., Rao, R., Verkuil, R., Liu, J., Sercu, T., and Rives, A.
+Language models enable zero-shot prediction of the effects of mutations on protein function.
+In \textit{Advances in Neural Information Processing Systems (NeurIPS)}, 2021.
+
+\bibitem[Thumuluri et al.(2022a)]{thumuluri2022deeploc}
+Thumuluri, V., Almagro Armenteros, J. J., Johansen, A. R., Nielsen, H., and Winther, O.
+DeepLoc 2.0: multi-label subcellular localization prediction using protein language models.
+\textit{Nucleic Acids Research}, 50(W1):W228--W234, 2022.
+
+\bibitem[Thumuluri et al.(2022b)]{thumuluri2022netsolp}
+Thumuluri, V., Martiny, H.-M., Almagro Armenteros, J. J., Salomon, J., Nielsen, H., and Johansen, A. R.
+NetSolP: predicting protein solubility in \textit{Escherichia coli} using language models.
+\textit{Bioinformatics}, 38(4):941--946, 2022.
+
+\end{thebibliography}
+
+\end{document}
