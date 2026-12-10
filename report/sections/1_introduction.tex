@@ -16,16 +16,24 @@ question is how it does so, which has received far less attention. There is some
 work on how PLMs arrive at their predictions \todo{Ebenezer: cite the two or three
 most relevant here, one clause each; the full treatment goes in Section~2.}
 
-Biological function is not written at a single scale, so a model could be reading
-at any of three levels (Figure~\ref{fig:scales}). At the amino acid
-scale, bulk chemistry already carries signal: aromatic residues lower
-solubility, and proteins in different compartments have different overall
-composition. At the local scale, short stretches matter. Folding
-brings distant residues together into surface patches that promote aggregation,
-and a hydrophobic motif in the first few dozen residues marks a protein for
-export. At the whole-protein scale, global architecture reflects
-environment: fibrous proteins do not dissolve where globular ones do, and a
-protein's fold and surface reflect which side of a membrane it works on.
+Biological functions do not arise from a single sequence feature; instead, they
+reflect cues operating simultaneously across three distinct physical scales
+(Figure~\ref{fig:scales}):
+\begin{itemize}\itemsep1pt
+    \item \textbf{Amino acid scale:} Basic monomer chemistry already carries
+    predictive signal. Aromatic rings tend to lower protein solubility, while
+    proteins residing in different cellular compartments exhibit distinct
+    overall amino acid compositions.
+    \item \textbf{Local property scale:} Short sequence motifs and localized
+    spatial arrangements drive specific phenotypes. In solubility, folding
+    brings distant amino acids together into sticky surface patches that promote
+    clumping; in localisation, short N-terminal sorting signals (signal
+    peptides) direct proteins for cellular export.
+    \item \textbf{Whole-protein scale:} Global architecture reflects function
+    and environment. Fibrous proteins tend to be insoluble whereas globular
+    proteins tend to be soluble, and a protein's global fold and outer surface
+    properties reflect whether it operates inside or outside the cell.
+\end{itemize}
 
 Which level a model relies on determines when it will fail. A probe that has
 learned to count amino acids, or to recognise which evolutionary family a
